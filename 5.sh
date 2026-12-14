@@ -7,6 +7,10 @@ BLUE="\033[0;36m"
 RED="\033[0;31m"
 PLAIN="\033[0m"
 
+# 脚本自身路径（要在任何 cd 之前记下来，快捷命令创建时用）
+SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+SCRIPT_URL="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/5.sh"
+
 # 检查是否为root用户
 if [[ $EUID -ne 0 ]]; then
     echo -e "${RED}错误: 请使用root用户运行此脚本${PLAIN}"
@@ -200,40 +204,7 @@ install_microsocks() {
     TMP_DIR=$(mktemp -d)
     cd $TMP_DIR
     
-    # 尝试下载预编译的二进制文件
-    BINARY_URL=""
-    case $ARCH in
-        amd64)
-            BINARY_URL="https://github.com/rofl0r/microsocks/releases/download/v1.0.3/microsocks-linux-amd64"
-            ;;
-        arm64)
-            BINARY_URL="https://github.com/rofl0r/microsocks/releases/download/v1.0.3/microsocks-linux-arm64"
-            ;;
-        arm)
-            BINARY_URL="https://github.com/rofl0r/microsocks/releases/download/v1.0.3/microsocks-linux-arm"
-            ;;
-    esac
-    
-    if [[ -n "$BINARY_URL" ]]; then
-        echo -e "${BLUE}尝试下载预编译二进制文件...${PLAIN}"
-        # 使用多个下载源尝试下载
-        if wget -q $BINARY_URL -O microsocks || 
-           wget -q --no-check-certificate $BINARY_URL -O microsocks || 
-           curl -s -o microsocks $BINARY_URL; then
-            chmod +x microsocks
-            mv microsocks /usr/local/bin/
-            echo -e "${GREEN}预编译二进制文件安装完成${PLAIN}"
-            cd /
-            rm -rf $TMP_DIR
-            # 恢复正常优先级
-            renice -n 0 -p $$ > /dev/null 2>&1 || true
-            return
-        else
-            echo -e "${YELLOW}预编译二进制文件下载失败，将尝试从源码编译...${PLAIN}"
-        fi
-    fi
-    
-    # 如果预编译二进制下载失败，则从源码编译
+    # 上游没有提供预编译二进制（旧地址全是404），直接从源码编译
     # 在非LXC环境中尝试释放缓存
     if [[ $IS_LXC -eq 0 ]]; then
         echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true
@@ -246,7 +217,7 @@ install_microsocks() {
     GITHUB_URL="https://github.com/rofl0r/microsocks/archive/refs/heads/master.tar.gz"
     if ! wget -q $GITHUB_URL -O microsocks.tar.gz; then
         if ! wget -q --no-check-certificate $GITHUB_URL -O microsocks.tar.gz; then
-            if ! curl -s -o microsocks.tar.gz $GITHUB_URL; then
+            if ! curl -fsSL -o microsocks.tar.gz $GITHUB_URL; then
                 echo -e "${RED}下载microsocks失败${PLAIN}"
                 # 恢复正常优先级
                 renice -n 0 -p $$ > /dev/null 2>&1 || true
@@ -255,8 +226,12 @@ install_microsocks() {
         fi
     fi
     
-    # 解压
-    tar -xzf microsocks.tar.gz
+    # 解压（下载到404页面之类的无效内容时在这里停下，不假装成功）
+    if ! tar -xzf microsocks.tar.gz; then
+        echo -e "${RED}microsocks源码包无效，解压失败${PLAIN}"
+        renice -n 0 -p $$ > /dev/null 2>&1 || true
+        exit 1
+    fi
     cd microsocks-master
     
     # 安装编译依赖
@@ -277,8 +252,12 @@ install_microsocks() {
     fi
     
     # 编译（使用优化选项，减少二进制大小和内存占用）
-    make CFLAGS="-Os -ffunction-sections -fdata-sections" LDFLAGS="-Wl,--gc-sections"
-    
+    if ! make CFLAGS="-Os -ffunction-sections -fdata-sections" LDFLAGS="-Wl,--gc-sections"; then
+        echo -e "${RED}microsocks编译失败${PLAIN}"
+        renice -n 0 -p $$ > /dev/null 2>&1 || true
+        exit 1
+    fi
+
     # 安装
     cp microsocks /usr/local/bin/
     strip -s /usr/local/bin/microsocks 2>/dev/null || true
@@ -436,16 +415,22 @@ show_info() {
 # 设置快捷命令
 setup_shortcut() {
     echo -e "${BLUE}正在设置快捷命令...${PLAIN}"
-    
-    # 确保脚本有执行权限
-    chmod +x "$0"
-    
-    # 创建符号链接到/usr/local/bin/s
-    if [[ ! -f /usr/local/bin/s ]]; then
-        ln -sf "$(realpath "$0")" /usr/local/bin/s 2>/dev/null || {
-            echo -e "${YELLOW}无法创建符号链接，但您仍可以使用 'bash s.sh info' 或 './s.sh info' 查看配置${PLAIN}"
-        }
+
+    # 情况A：正常文件运行，链接到脚本自身（路径在开头已记下，不受cd影响）
+    # 情况B：bash <(curl ...) 进程替换运行，$0不是文件，从仓库下载一份并校验
+    if [[ -f "$SCRIPT_PATH" ]] && grep -q 'microsocks' "$SCRIPT_PATH" 2>/dev/null; then
+        chmod +x "$SCRIPT_PATH" 2>/dev/null || true
+        ln -sf "$SCRIPT_PATH" /usr/local/bin/s
+    else
+        if curl -fsSL "$SCRIPT_URL" -o /usr/local/bin/s 2>/dev/null && head -n 1 /usr/local/bin/s | grep -q '^#!/bin/bash'; then
+            chmod +x /usr/local/bin/s
+        else
+            rm -f /usr/local/bin/s
+            echo -e "${YELLOW}无法创建快捷命令，但您仍可重新运行一键命令查看配置${PLAIN}"
+            return
+        fi
     fi
+    echo -e "${GREEN}快捷命令已创建: s${PLAIN}"
 }
 
 # 主函数

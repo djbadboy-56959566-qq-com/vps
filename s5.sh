@@ -106,7 +106,7 @@ install() {
     echo -e "${BLUE}[3/3]${NC} 配置3proxy服务..."
     
     # 创建密码文件
-    echo "$user:$pass" > /usr/local/etc/3proxy/passwd
+    echo "$user:CL:$pass" > /usr/local/etc/3proxy/passwd
     
     # 创建最简配置
     cat > /usr/local/etc/3proxy/3proxy.cfg << EOF
@@ -258,12 +258,12 @@ modify_config() {
     
     # 更新密码文件
     if [[ -n "$new_pass" ]]; then
-        echo "$new_user:$new_pass" > /usr/local/etc/3proxy/passwd
+        echo "$new_user:CL:$new_pass" > /usr/local/etc/3proxy/passwd
         echo -e "${GREEN}密码已更新${NC}"
     else
         # 保持原密码，只更新用户名
-        old_pass=$(head -1 /usr/local/etc/3proxy/passwd | cut -d: -f2)
-        echo "$new_user:$old_pass" > /usr/local/etc/3proxy/passwd
+        old_pass=$(head -1 /usr/local/etc/3proxy/passwd | awk -F: '{print (NF>=3 ? $3 : $2)}')
+        echo "$new_user:CL:$old_pass" > /usr/local/etc/3proxy/passwd
         echo -e "${YELLOW}密码保持不变${NC}"
     fi
     
@@ -479,7 +479,7 @@ EOF
         # 显示连接信息
         ip=$(get_ip)
         echo
-        current_pass=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | cut -d: -f2)
+        current_pass=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | awk -F: '{print (NF>=3 ? $3 : $2)}')
         
         echo -e "${CYAN}=== 修复后连接信息 ===${NC}"
         echo -e "${WHITE}服务器IP:${NC} ${GREEN}$ip${NC}"
@@ -535,7 +535,7 @@ check_status() {
             echo -e "${CYAN}当前配置:${NC}"
             socks_port=$(grep "socks -p" /usr/local/etc/3proxy/3proxy.cfg | sed 's/socks -p//')
             current_user=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | cut -d: -f1)
-            current_pass=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | cut -d: -f2)
+            current_pass=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | awk -F: '{print (NF>=3 ? $3 : $2)}')
             
             echo -e "${WHITE}用户名:${NC} ${GREEN}$current_user${NC}"
             echo -e "${WHITE}SOCKS5端口:${NC} ${GREEN}$socks_port${NC}"
@@ -598,7 +598,7 @@ deep_test() {
     
     socks_port=$(grep "socks -p" /usr/local/etc/3proxy/3proxy.cfg | sed 's/socks -p//' | sed 's/socks -i[^ ]* -p//')
     current_user=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | cut -d: -f1)
-    current_pass=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | cut -d: -f2)
+    current_pass=$(head -1 /usr/local/etc/3proxy/passwd 2>/dev/null | awk -F: '{print (NF>=3 ? $3 : $2)}')
     
     echo -e "${CYAN}=== 深度网络诊断 ===${NC}"
     

@@ -1,108 +1,79 @@
-## 0.
-```bash
-bash <(curl -sSL https://raw.githubusercontent.com/dj56959566/vps1/main/ha.sh)
-```
+# vps1 脚本集
 
+NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 3proxy）、Hysteria2、Xray + Argo，外加一个 CPU 线程监控。
 
+> TG 一点连接只支持 SOCKS5 格式（`t.me/socks` 链接）。Hysteria2 和 Xray 输出的链接要导入代理客户端（v2rayN、NekoBox 等），TG 里点不开。
 
-## 1.socks5使用方法
+---
 
-**一键安装：**
-A
-```bash
-bash <(curl -sSL https://raw.githubusercontent.com/dj56959566/vps1/main/s5.sh)
-```
+## 1. s.sh — SOCKS5 一键安装（推荐）
 
-
-.内存小于256MB：优先安装3proxy（轻量级多功能）
-
-
-
-B:建议使用此脚本小鸡nat vps kvm
-```bash
-bash <(curl -sSL https://raw.githubusercontent.com/dj56959566/vps1/main/s.sh)
-
-```
-c:lxc kvm 最终版
+- 核心：microsocks（现场下载源码编译）
+- 适用：root 权限的 VPS，apt / yum / dnf，x86_64 / aarch64 / armv7l
+- 功能：检测虚拟化环境、公网 IP、架构；自定义端口/用户名/密码（可无认证）；systemd 托管
+- 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
 
 ```bash
-bash <(curl -sL https://raw.githubusercontent.com/dj56959566/vps1/main/5.sh)
-
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s.sh)
 ```
-## 项目简介
 
-本项目提供一个适用于主流 VPS 系统（CentOS、Ubuntu、Debian）的 Socks5 代理一键安装脚本。无需复杂配置，
+## 2. 5.sh — SOCKS5 一键安装（LXC/KVM 版）
 
-适合在 内存和资源有限的设备（比如路由器、VPS、小型服务器）上运行
-
-一条命令即可完成安装与启动，并支持自定义端口、用户名与密码，自动生成 t.me 格式分享链接，方便管理和分发。
-
-
-
-### 一个用 C 语言编写的 SOCKS5 服务端  microsocks
-
-特点：小巧、简单、无依赖、配置极简
-
--------------------------------------------------------------------------------------
--------------------------------------------------------------------------------------
-# 2.Xray + Cloudflared Argo 一键安装脚本
-
-这是一个轻量级的一键安装脚本，用于快速部署Xray代理服务和Cloudflared Argo隧道。
-
-## 特点
-
-- 无交互式安装，一键完成
-- 支持主流Linux VPS系统
-- 支持非root环境运行
-- 几乎无需依赖，自动安装所需组件
-- 支持多种代理协议
-- 支持Cloudflared Argo隧道，无需域名
-- 可选WARP全局出站，解锁流媒体
-
-## 支持的协议
-
-- VLESS+Reality+Vision
-- VMess+WebSocket+Argo
-- Shadowsocks-2022
-## 使用方法
-
-### 一键安装命令
+- 核心：microsocks（源码编译；上游无预编译二进制，2026-12-14 已修复旧版下载 404 还报成功的问题）
+- 适用：root 权限的 VPS，偏向 LXC/KVM 小鸡
+- 功能：在 s.sh 基础上加系统资源优化、快捷命令 `s` 查看配置、LXC 兼容处理
+- 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/dj56959566/vps1/main/xray-argo-onekey.sh)"
+bash <(curl -sL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/5.sh)
 ```
 
--------------------------------------------------------------------------------------
--------------------------------------------------------------------------------------
-# 3.Djkyc Hysteria2 安装/卸载脚本
+## 3. s5.sh — 3proxy 管理器
 
- 这是一个用于安装和卸载 Hysteria2 的一键脚本。
+- 核心：3proxy 0.9.4（源码编译），适合内存小于 256MB 的小鸡
+- 适用：root 权限的 VPS，apt / yum
+- 功能：菜单式管理——安装 / 卸载 / 修改配置 / 查看状态 / 网络修复 / 深度测试；自定义端口用户密码；systemd 托管
+- 输出：`https://t.me/socks?...`，TG 一点连接
+- 备注：2026-12-14 已修复密码文件格式（`用户:CL:密码`），旧版认证永远失败
 
-功能特点:
-
-全绿色界面，视觉效果统一美观
-
-支持 Hysteria2 的安装与卸载
-
-自动检测并支持 IPv4 和 IPv6 网络
-
-提供多个对三网友好的域名选项
-
-# 一键安装
-
-```
-bash <(curl -fsSL https://raw.githubusercontent.com/dj56959566/vps1/main/hy2.sh)
-
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s5.sh)
 ```
 
-系统要求
+## 4. hy2.sh — Hysteria2 安装/卸载
 
-Debian 10+ ubuntu 系统 
-------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------
+- 核心：Hysteria2 官方安装脚本
+- 适用：Debian 10+ / Ubuntu，root 权限，IPv4 / IPv6 双栈可选
+- 功能：10 个自签证书域名可选、自定义端口/密码、systemd 托管、带卸载，节点信息存 `~/_hy2_url_`
+- 输出：`hysteria2://` 链接，导入代理客户端使用（TG 不支持）
+- 注意：网卡名不是 eth/ens/eno/enp 开头时可能检测不到公网 IP，生成的链接地址会空，需手动补 IP
 
-联系方式
-如有问题，请通过电报联系：https://t.me/djkyc2_bot
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/hy2.sh)
+```
 
+## 5. xray-argo-onekey.sh — Xray + Argo 一键脚本
 
+- 核心：Xray + Cloudflared Argo 隧道，可选 WARP 全局出站
+- 适用：主流 Linux VPS，支持非 root 运行
+- 功能：菜单式——安装 VLESS+Reality+Vision / VMess+WebSocket+Argo / Shadowsocks-2022 / WARP，修改端口、查看配置、重新生成链接、重置、完全卸载
+- 输出：`vless://`、`vmess://`、`ss://` 链接，导入代理客户端使用（TG 不支持）
+- 备注：2026-12-14 已修复新版 Xray `x25519` 输出格式变化导致 Reality 私钥为空、服务启动失败的问题
 
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/xray-argo-onekey.sh)"
+```
+
+## 6. ha.sh — CPU 线程监控
+
+- 核心：`ps` + `awk`，无安装、无依赖
+- 功能：每秒刷新，显示 CPU 占用最高的 20 个线程，超过 10% 高亮标红，Ctrl+C 退出
+- 输出：无节点，终端表格
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/ha.sh)
+```
+
+---
+
+联系方式：电报 https://t.me/djkyc2_bot

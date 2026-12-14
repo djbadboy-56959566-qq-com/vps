@@ -315,14 +315,19 @@ configure_vless_reality_vision() {
     # 生成私钥和公钥
     if command -v xray &> /dev/null; then
         ${SUDO} xray x25519 > /tmp/x25519.keys 2>/dev/null
-        PRIVATE_KEY=$(cat /tmp/x25519.keys | grep Private | awk '{print $3}')
-        PUBLIC_KEY=$(cat /tmp/x25519.keys | grep Public | awk '{print $3}')
+        PRIVATE_KEY=$(grep -E '^(PrivateKey|Private key):' /tmp/x25519.keys | awk '{print $NF}')
+        PUBLIC_KEY=$(grep -E '^(Password \(PublicKey\)|PublicKey|Public key):' /tmp/x25519.keys | awk '{print $NF}')
     else
         # 如果xray命令不可用，使用openssl生成密钥
         PRIVATE_KEY=$(openssl rand -base64 32)
         PUBLIC_KEY=$(openssl rand -base64 32)
     fi
     
+    if [[ -z "$PRIVATE_KEY" || -z "$PUBLIC_KEY" ]]; then
+        echo -e "${RED}生成Reality密钥失败，xray x25519输出无法解析${PLAIN}" >&2
+        return 1
+    fi
+
     # 生成短ID
     SHORT_ID=$(openssl rand -hex 8)
     
@@ -1038,7 +1043,7 @@ regenerate_links() {
                 # VLESS+Reality+Vision
                 UUID=$(echo "$inbound" | jq -r '.settings.clients[0].id')
                 if [[ -f "/tmp/x25519.keys" ]]; then
-                    PUBLIC_KEY=$(cat /tmp/x25519.keys | grep Public | awk '{print $3}')
+                    PUBLIC_KEY=$(grep -E '^(Password \(PublicKey\)|PublicKey|Public key):' /tmp/x25519.keys | awk '{print $NF}')
                     SHORT_ID=$(echo "$inbound" | jq -r '.streamSettings.realitySettings.shortIds[0]')
                     
                     echo -e "\n${GREEN}VLESS+Reality+Vision 节点链接:${PLAIN}"
