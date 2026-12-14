@@ -8,7 +8,7 @@ NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 
 
 ## 一条命令工具箱（推荐）
 
-所有脚本集中在一个菜单里，自动检测系统/架构/虚拟化/内存/磁盘，按内存给出推荐（<256MB 推 s.sh，256-512MB 推 s5.sh，≥512MB 可选 hy2/xray），直接回车即装推荐项：
+所有脚本集中在一个菜单里，自动检测系统/架构/虚拟化/内存/磁盘；每个脚本运行时都会显示当前架构和 IPv4/IPv6，检测到 IPv6 机型（无 IPv4 出口）会先自动安装 Cloudflare WARP 补 IPv4 再继续，按内存给出推荐（<256MB 推 s.sh，256-512MB 推 s5.sh，≥512MB 可选 hy2/xray），直接回车即装推荐项：
 
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh)

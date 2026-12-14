@@ -30,6 +30,56 @@ ensure_shortcut() {
 }
 ensure_shortcut
 
+# ---- 当前架构/IP显示 + IPv6机型先装WARP ----
+show_machine_info() {
+    PUB_IPV4=$(curl -s4 --max-time 6 https://api.ipify.org 2>/dev/null)
+    PUB_IPV6=$(curl -s6 --max-time 6 https://api64.ipify.org 2>/dev/null)
+    echo -e "\033[0;36m当前架构: $(uname -m)  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}\033[0m"
+}
+ensure_warp_if_ipv6_only() {
+    # 有IPv4出口就不用WARP
+    if curl -s4 --max-time 6 https://api.ipify.org >/dev/null 2>&1; then
+        return 0
+    fi
+    echo -e "\033[1;33m检测到IPv6机型（无IPv4出口），先安装Cloudflare WARP补IPv4...\033[0m"
+    if [[ $EUID -ne 0 ]]; then
+        echo -e "\033[1;33m非root无法装WARP，跳过（后续下载可能失败）\033[0m"; return 0
+    fi
+    if ! command -v warp-cli >/dev/null 2>&1; then
+        local arch
+        case "$(uname -m)" in
+            x86_64) arch="amd64" ;;
+            aarch64) arch="arm64" ;;
+            *) echo -e "\033[0;31mWARP不支持此架构: $(uname -m)\033[0m"; return 0 ;;
+        esac
+        if command -v apt-get >/dev/null 2>&1; then
+            apt-get update -y >/dev/null 2>&1
+            apt-get install -y curl gpg >/dev/null 2>&1
+            curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+            echo "deb [arch=${arch} signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" > /etc/apt/sources.list.d/cloudflare-client.list
+            apt-get update -y >/dev/null 2>&1
+            apt-get install -y cloudflare-warp
+        elif command -v dnf >/dev/null 2>&1 || command -v yum >/dev/null 2>&1; then
+            curl -fsSL https://pkg.cloudflareclient.com/cloudflare-warp-ascii.repo -o /etc/yum.repos.d/cloudflare-warp.repo
+            (dnf install -y cloudflare-warp || yum install -y cloudflare-warp)
+        else
+            echo -e "\033[0;31m未知包管理器，无法自动装WARP\033[0m"; return 0
+        fi
+    fi
+    systemctl enable --now warp-svc >/dev/null 2>&1
+    warp-cli --accept-tos registration new >/dev/null 2>&1 || warp-cli --accept-tos register >/dev/null 2>&1
+    warp-cli --accept-tos mode warp >/dev/null 2>&1
+    warp-cli --accept-tos connect >/dev/null 2>&1
+    sleep 5
+    if curl -s4 --max-time 8 https://api.ipify.org >/dev/null 2>&1; then
+        echo -e "\033[0;32mWARP已连接，IPv4出口: $(curl -s4 --max-time 8 https://api.ipify.org)\033[0m"
+    else
+        echo -e "\033[1;33mWARP连接未确认，继续执行（可手动 warp-cli status 检查）\033[0m"
+    fi
+}
+show_machine_info
+ensure_warp_if_ipv6_only
+
 # 显示欢迎信息
 echo -e "${GREEN}欢迎使用Xray+Argo一键安装脚本${PLAIN}"
 echo -e "${GREEN}By: djkyc    $(date +%Y-%m-%d)${PLAIN}"
@@ -151,14 +201,20 @@ install_cloudflared() {
         aarch64)
             ARCH="arm64"
             ;;
-        *)
-            echo -e "${RED}不支持的系统架构: ${ARCH}${PLAIN}"
-            exit 1
+        armv7l|armv6l)
+            ARCH="arm"
             ;;
+        i386|i686)
+            ARCH="386"
+            ;;
+        *)
+            echo -e "${YELLOW}架构 ${ARCH} 未在常见列表，按同名包尝试下载，继续正常运行${PLAIN}"
+            ;;
+    esac
     esac
     
     # 下载并安装Cloudflared
-    ${SUDO} curl -Lo /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${ARCH}
+    ${SUDO} curl -fLo /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${ARCH}
     ${SUDO} chmod +x /usr/local/bin/cloudflared
     
     # 检查安装结果
