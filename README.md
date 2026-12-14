@@ -1,4 +1,4 @@
-# vps1 脚本集
+# vps 脚本集
 
 NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 3proxy / sing-box）、Hysteria2、Xray + Argo，外加一个 CPU 线程监控。
 
@@ -11,7 +11,7 @@ NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 
 所有脚本集中在一个菜单里，自动检测系统/架构/虚拟化/内存/磁盘；每个脚本运行时都会显示当前架构和 IPv4/IPv6，检测到 IPv6 机型（无 IPv4 出口）会先自动安装 Cloudflare WARP 补 IPv4 再继续，按内存给出推荐（<256MB 推 s.sh，256-512MB 推 s5.sh，≥512MB 可选 hy2/xray），直接回车即装推荐项：
 
 ```bash
-bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh)
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/tool.sh)
 ```
 
 菜单：1) s.sh 2) s5.sh 3) sb.sh 4) hy2.sh 5) xray 6) ha.sh 监控 7) 安装看门狗 8) 卸载看门狗 0) 退出。子脚本先下载校验再执行，交互输入正常。
@@ -26,7 +26,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1
 - 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
 
 ```bash
-bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s.sh)
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/s.sh)
 ```
 
 ## 2. s5.sh — 3proxy 管理器
@@ -38,7 +38,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1
 - 备注：2026-12-14 已修复密码文件格式（`用户:CL:密码`），旧版认证永远失败
 
 ```bash
-bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s5.sh)
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/s5.sh)
 ```
 
 ## 3. sb.sh — SOCKS5 一键安装（sing-box 内核）
@@ -49,7 +49,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1
 - 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
 
 ```bash
-bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/sb.sh)
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/sb.sh)
 ```
 
 ## 4. hy2.sh — Hysteria2 安装/卸载
@@ -61,7 +61,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1
 - 注意：网卡名不是 eth/ens/eno/enp 开头时可能检测不到公网 IP，生成的链接地址会空，需手动补 IP
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/hy2.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/hy2.sh)
 ```
 
 ## 5. xray-argo-onekey.sh — Xray + Argo 一键脚本
@@ -73,7 +73,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps
 - 备注：2026-12-14 已修复新版 Xray `x25519` 输出格式变化导致 Reality 私钥为空、服务启动失败的问题
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/xray-argo-onekey.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/xray-argo-onekey.sh)"
 ```
 
 ## 6. ha.sh — CPU 线程监控
@@ -83,7 +83,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com
 - 输出：无节点，终端表格
 
 ```bash
-bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/ha.sh)
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/ha.sh)
 ```
 
 ---

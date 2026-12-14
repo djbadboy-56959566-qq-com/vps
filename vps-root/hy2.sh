@@ -12,7 +12,7 @@ ensure_shortcut() {
         chmod +x "$SCRIPT_PATH" 2>/dev/null || true
         ln -sf "$SCRIPT_PATH" "/usr/local/bin/hy2" 2>/dev/null
     else
-        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/hy2.sh" -o "/usr/local/bin/hy2" 2>/dev/null \
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/hy2.sh" -o "/usr/local/bin/hy2" 2>/dev/null \
             && head -n 1 "/usr/local/bin/hy2" | grep -q '^#!/bin/bash'; then
             chmod +x "/usr/local/bin/hy2"
         else

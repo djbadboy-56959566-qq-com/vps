@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Djkyc VPS 工具箱：一条命令集中所有脚本，按机型/内存推荐安装
-# 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh)
+# 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/tool.sh)
 
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
@@ -9,7 +9,7 @@ BLUE="\033[0;36m"
 RED="\033[0;31m"
 PLAIN="\033[0m"
 
-REPO_RAW="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main"
+REPO_RAW="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root"
 
 # 快捷命令 djkyc：运行一次自动创建，之后直接输入 djkyc 打开
 SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
@@ -20,7 +20,7 @@ ensure_shortcut() {
         chmod +x "$SCRIPT_PATH" 2>/dev/null || true
         ln -sf "$SCRIPT_PATH" "/usr/local/bin/djkyc" 2>/dev/null
     else
-        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh" -o "/usr/local/bin/djkyc" 2>/dev/null \
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/tool.sh" -o "/usr/local/bin/djkyc" 2>/dev/null \
             && head -n 1 "/usr/local/bin/djkyc" | grep -q '^#!/bin/bash'; then
             chmod +x "/usr/local/bin/djkyc"
         else

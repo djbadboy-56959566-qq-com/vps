@@ -1,6 +1,6 @@
 #!/bin/bash
 # Djkyc sing-box 内核 SOCKS5 一键脚本
-# 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/sb.sh)
+# 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/sb.sh)
 
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
@@ -28,7 +28,7 @@ ensure_shortcut() {
         chmod +x "$SCRIPT_PATH" 2>/dev/null || true
         ln -sf "$SCRIPT_PATH" "/usr/local/bin/sb" 2>/dev/null
     else
-        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/sb.sh" -o "/usr/local/bin/sb" 2>/dev/null \
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/sb.sh" -o "/usr/local/bin/sb" 2>/dev/null \
             && head -n 1 "/usr/local/bin/sb" | grep -q '^#!/bin/bash'; then
             chmod +x "/usr/local/bin/sb"
         else

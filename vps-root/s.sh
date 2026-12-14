@@ -9,7 +9,7 @@ PLAIN="\033[0m"
 
 # 脚本自身路径（cd之前记下，快捷命令用）；合并自5.sh的快捷命令/可选优化
 SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
-SCRIPT_URL="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s.sh"
+SCRIPT_URL="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/s.sh"
 
 # ---- 当前架构/IP显示 + IPv6机型先装WARP ----
 show_machine_info() {
