@@ -14,7 +14,7 @@ NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/tool.sh)
 ```
 
-菜单：1) s.sh 2) s5.sh 3) sb.sh 4) hy2.sh 5) xray 6) mt.sh 7) ha.sh 监控 8) 安装看门狗 9) 卸载看门狗 10) 系统更新（一键，自适应 apt/apk/dnf/yum/pacman/zypper）0) 退出。子脚本先下载校验再执行，交互输入正常。
+每个安装脚本装完会自动安装看门狗（重启自启+掉线拉起）并提示快捷命令。菜单：1) s.sh 2) s5.sh 3) sb.sh 4) hy2.sh 5) xray 6) mt.sh 7) ha.sh 监控 8) 安装看门狗 9) 卸载看门狗 10) 系统更新（一键，自适应 apt/apk/dnf/yum/pacman/zypper）0) 退出。子脚本先下载校验再执行，交互输入正常。
 
 ---
 

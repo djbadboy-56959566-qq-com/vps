@@ -5,6 +5,20 @@ sleep 1
 
 # 快捷命令 hy2：运行一次自动创建，之后直接输入 hy2 打开
 SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+
+# 安装完成自动装看门狗（重启自启+掉线拉起）
+ensure_watchdog() {
+    local tmp
+    tmp=$(mktemp /tmp/djkyc-watchdog.XXXXXX) || return 0
+    if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/watchdog.sh" -o "$tmp" \
+        && head -n 1 "$tmp" | grep -q '^#!/bin/bash'; then
+        bash "$tmp" install
+    else
+        echo "看门狗自动安装失败，可稍后在工具箱菜单8手动安装"
+    fi
+    rm -f "$tmp"
+}
+
 ensure_shortcut() {
     [[ $EUID -ne 0 ]] && return
     [[ "$SCRIPT_PATH" == "/usr/local/bin/hy2" ]] && return
@@ -450,6 +464,8 @@ EOF
 
     # 节点信息保存到文件中
     echo $hy2_url > ~/_hy2_url_
+    ensure_watchdog
+    echo -e "${highlight}快捷命令: hy2（输入 hy2 打开菜单）  djkyc（工具箱）${reset}"
 }
 
 # 主菜单

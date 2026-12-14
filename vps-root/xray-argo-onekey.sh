@@ -13,6 +13,20 @@ PLAIN="\033[0m"
 
 # 快捷命令 xargo：运行一次自动创建，之后直接输入 xargo 打开
 SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+
+# 安装完成自动装看门狗（重启自启+掉线拉起）
+ensure_watchdog() {
+    local tmp
+    tmp=$(mktemp /tmp/djkyc-watchdog.XXXXXX) || return 0
+    if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/watchdog.sh" -o "$tmp" \
+        && head -n 1 "$tmp" | grep -q '^#!/bin/bash'; then
+        bash "$tmp" install
+    else
+        echo "看门狗自动安装失败，可稍后在工具箱菜单8手动安装"
+    fi
+    rm -f "$tmp"
+}
+
 ensure_shortcut() {
     [[ $EUID -ne 0 ]] && return
     [[ "$SCRIPT_PATH" == "/usr/local/bin/xargo" ]] && return
@@ -560,7 +574,9 @@ generate_link() {
 
 # 显示连接信息
 show_connection_info() {
+    ensure_watchdog
     echo -e "\n${GREEN}============安装完成============${PLAIN}"
+    echo -e "${GREEN}快捷命令: xargo（输入 xargo 打开菜单）  djkyc（工具箱）${PLAIN}"
     echo -e "${GREEN}协议: $1${PLAIN}"
     echo -e "${GREEN}服务器: $2${PLAIN}"
     echo -e "${GREEN}端口: $3${PLAIN}"

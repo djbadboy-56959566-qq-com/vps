@@ -11,6 +11,20 @@ PLAIN="\033[0m"
 
 # 快捷命令 mt：运行一次自动创建，之后直接输入 sb 打开
 SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+
+# 安装完成自动装看门狗（重启自启+掉线拉起）
+ensure_watchdog() {
+    local tmp
+    tmp=$(mktemp /tmp/djkyc-watchdog.XXXXXX) || return 0
+    if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/watchdog.sh" -o "$tmp" \
+        && head -n 1 "$tmp" | grep -q '^#!/bin/bash'; then
+        bash "$tmp" install
+    else
+        echo "看门狗自动安装失败，可稍后在工具箱菜单8手动安装"
+    fi
+    rm -f "$tmp"
+}
+
 ensure_shortcut() {
     [[ $EUID -ne 0 ]] && return
     [[ "$SCRIPT_PATH" == "/usr/local/bin/mt" ]] && return
@@ -117,6 +131,7 @@ show_link() {
     echo -e "Secret: ${secret}"
     echo -e "${BLUE}Telegram一点连接: https://t.me/proxy?server=${PUBLIC_IP}&port=${port}&secret=${secret}${PLAIN}"
     echo -e "${BLUE}tg://proxy?server=${PUBLIC_IP}&port=${port}&secret=${secret}${PLAIN}"
+    echo -e "${GREEN}快捷命令: mt（输入 mt 打开菜单）  djkyc（工具箱）${PLAIN}"
     echo -e "${GREEN}========================================${PLAIN}"
 }
 
@@ -219,6 +234,7 @@ RC_EOF
     fi
     sleep 2
     if pgrep -x mtg >/dev/null 2>&1 || ss -ltn 2>/dev/null | grep -q ":${PORT} " || netstat -ltn 2>/dev/null | grep -q ":${PORT} " || (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
+        ensure_watchdog
         show_link "$PORT" "$SECRET"
     else
         echo -e "${RED}服务启动失败，请检查配置 ${CONF}${PLAIN}"

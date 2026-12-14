@@ -12,6 +12,20 @@ SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
 SCRIPT_URL="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/s.sh"
 
 # ---- 当前架构/IP显示 + IPv6机型先装WARP ----
+
+# 安装完成自动装看门狗（重启自启+掉线拉起）
+ensure_watchdog() {
+    local tmp
+    tmp=$(mktemp /tmp/djkyc-watchdog.XXXXXX) || return 0
+    if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/watchdog.sh" -o "$tmp" \
+        && head -n 1 "$tmp" | grep -q '^#!/bin/bash'; then
+        bash "$tmp" install
+    else
+        echo "看门狗自动安装失败，可稍后在工具箱菜单8手动安装"
+    fi
+    rm -f "$tmp"
+}
+
 show_machine_info() {
     CUR_ARCH=$(uname -m)
     PUB_IPV4=$(curl -s4 --max-time 6 https://api.ipify.org 2>/dev/null)
@@ -272,8 +286,8 @@ generate_tg_url() {
 optimize_system() {
     echo -e "${BLUE}正在优化系统资源...${PLAIN}"
     sync
-    echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true
-    echo 10 > /proc/sys/vm/swappiness 2>/dev/null || true
+    echo 3 > /proc/sys/vm/drop_caches 2>/dev/null 2>/dev/null || true
+    echo 10 > /proc/sys/vm/swappiness 2>/dev/null 2>/dev/null || true
     echo -e "${GREEN}系统资源优化完成${PLAIN}"
 }
 
@@ -392,6 +406,8 @@ main() {
     echo -e "${YELLOW}卸载/停止命令 (复制后可一键卸载): ${PLAIN}"
     UNINSTALL_CMD="systemctl stop microsocks && systemctl disable microsocks && rm -f /etc/systemd/system/microsocks.service /usr/local/bin/microsocks && systemctl daemon-reload"
     echo -e "${BLUE}${UNINSTALL_CMD}${PLAIN}"
+    ensure_watchdog
+    echo -e "${GREEN}快捷命令: s（输入 s 查看配置/链接）  djkyc（工具箱）${PLAIN}"
     echo -e "${GREEN}========================================${PLAIN}"
 }
 
