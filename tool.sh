@@ -75,13 +75,13 @@ show_header() {
 }
 
 show_menu() {
-    echo -e " 1. s.sh    SOCKS5·microsocks   占用最小  TG一点连接  适合机型:内存≤128MB"
-    echo -e " 2. s5.sh   SOCKS5·3proxy       菜单管理  TG一点连接  适合机型:内存128-256MB"
-    echo -e " 3. sb.sh   SOCKS5·sing-box     内核强劲  TG一点连接  适合机型:内存256-512MB"
-    echo -e " 4. hy2.sh  Hysteria2           协议伪装  客户端导入  适合机型:内存256-512MB"
-    echo -e " 5. xray    VLESS/VMess+Argo/SS 功能最全  客户端导入  适合机型:内存≥512MB"
-    echo -e " 6. ha.sh   CPU线程监控          无安装               适合机型:任意内存"
-    echo -e " 7. 看门狗  重启自启+掉线拉起    已装脚本自动守护    适合机型:任意内存"
+    echo -e " 1. s.sh    SOCKS5·microsocks   占用最小  TG一点连接  适合机型:内存≤128MB  架构:amd64/arm64/armv7"
+    echo -e " 2. s5.sh   SOCKS5·3proxy       菜单管理  TG一点连接  适合机型:内存128-256MB  架构:源码编译不限"
+    echo -e " 3. sb.sh   SOCKS5·sing-box     内核强劲  TG一点连接  适合机型:内存256-512MB  架构:amd64/arm64/armv7"
+    echo -e " 4. hy2.sh  Hysteria2           协议伪装  客户端导入  适合机型:内存256-512MB  架构:amd64/arm64/armv7"
+    echo -e " 5. xray    VLESS/VMess+Argo/SS 功能最全  客户端导入  适合机型:内存≥512MB  架构:amd64/arm64"
+    echo -e " 6. ha.sh   CPU线程监控          无安装               适合机型:任意内存  架构:不限"
+    echo -e " 7. 看门狗  重启自启+掉线拉起    已装脚本自动守护    适合机型:任意内存  架构:不限"
     echo -e " 8. 卸载看门狗"
     echo -e " 0. 退出"
     echo -e "${BLUE}----------------------------------------${PLAIN}"
