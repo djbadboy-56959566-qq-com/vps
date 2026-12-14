@@ -135,6 +135,7 @@ show_menu() {
     echo -e " 7. ha.sh   CPU线程监控          无安装               适合机型:任意内存"
     echo -e " 8. 看门狗  重启自启+掉线拉起    已装脚本自动守护    适合机型:任意内存"
     echo -e " 9. 卸载看门狗"
+    echo -e "10. 系统更新  自适应当前系统  一键更新          适合机型:任意内存"
     echo -e " 0. 退出"
     echo -e "${BLUE}----------------------------------------${PLAIN}"
 }
@@ -225,12 +226,55 @@ uninstall_watchdog() {
     echo -e "${GREEN}看门狗已卸载（代理服务本身不受影响）${PLAIN}"
 }
 
+
+# ---------- 系统更新（自适应包管理器） ----------
+update_system() {
+    echo -e "${BLUE}系统: ${OS_NAME}  架构: ${CUR_ARCH}${PLAIN}"
+    if [[ $EUID -ne 0 ]]; then
+        echo -e "${RED}错误: 系统更新需要root权限${PLAIN}"
+        return 1
+    fi
+    if command -v apt-get >/dev/null 2>&1; then
+        echo -e "${BLUE}检测到 apt (Debian/Ubuntu)，开始一键更新...${PLAIN}"
+        export DEBIAN_FRONTEND=noninteractive
+        apt-get update && apt-get upgrade -y && apt-get autoremove -y
+    elif command -v apk >/dev/null 2>&1; then
+        echo -e "${BLUE}检测到 apk (Alpine)，开始一键更新...${PLAIN}"
+        apk update && apk upgrade
+    elif command -v dnf >/dev/null 2>&1; then
+        echo -e "${BLUE}检测到 dnf (Fedora/RHEL系)，开始一键更新...${PLAIN}"
+        dnf upgrade -y
+    elif command -v yum >/dev/null 2>&1; then
+        echo -e "${BLUE}检测到 yum (CentOS系)，开始一键更新...${PLAIN}"
+        yum update -y
+    elif command -v pacman >/dev/null 2>&1; then
+        echo -e "${BLUE}检测到 pacman (Arch)，开始一键更新...${PLAIN}"
+        pacman -Syu --noconfirm
+    elif command -v zypper >/dev/null 2>&1; then
+        echo -e "${BLUE}检测到 zypper (openSUSE)，开始一键更新...${PLAIN}"
+        zypper --non-interactive update
+    else
+        echo -e "${RED}未识别的包管理器，无法自动更新${PLAIN}"
+        return 1
+    fi
+    local rc=$?
+    if [[ $rc -eq 0 ]]; then
+        echo -e "${GREEN}系统更新完成${PLAIN}"
+        if [[ -f /var/run/reboot-required ]]; then
+            echo -e "${YELLOW}提示: 有更新需要重启生效，可执行 reboot${PLAIN}"
+        fi
+    else
+        echo -e "${RED}系统更新失败 (exit=$rc)，请看上方报错${PLAIN}"
+    fi
+    return $rc
+}
+
 main() {
     detect_machine
     while true; do
         show_header
         show_menu
-        read -r -p "请选择 [0-9]（直接回车=推荐项 ${RECOMMEND}）: " choice
+        read -r -p "请选择 [0-10]（直接回车=推荐项 ${RECOMMEND}）: " choice
         [[ -z "$choice" ]] && choice=$RECOMMEND
         case "$choice" in
             1) run_script "s.sh" "s.sh SOCKS5(microsocks)" ;;
@@ -242,8 +286,9 @@ main() {
             7) run_script "ha.sh" "ha.sh CPU线程监控" ;;
             8) install_watchdog ;;
             9) uninstall_watchdog ;;
+            10) update_system ;;
             0) echo "已退出"; exit 0 ;;
-            *) echo -e "${RED}无效选择，请输入 0-9${PLAIN}" ;;
+            *) echo -e "${RED}无效选择，请输入 0-10${PLAIN}" ;;
         esac
         echo
         read -r -p "按回车返回工具箱菜单..." _
