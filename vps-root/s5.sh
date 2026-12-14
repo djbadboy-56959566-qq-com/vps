@@ -160,7 +160,7 @@ install() {
     tar -xf 0.9.4.tar.gz
     cd 3proxy-0.9.4
     
-    if ! make -f Makefile.Linux >/dev/null 2>&1; then
+    if ! make -f Makefile.Linux CC="gcc -Wno-error=incompatible-pointer-types" >/dev/null 2>&1; then
         echo -e "${RED}错误: 编译3proxy失败${NC}"
         exit 1
     fi
@@ -230,7 +230,7 @@ command="/usr/local/bin/3proxy"
 command_args="/usr/local/etc/3proxy/3proxy.cfg"
 command_background=true
 pidfile="/run/3proxy.pid"
-depend() { need net; }
+depend() { use net; }
 RC_EOF
         chmod +x /etc/init.d/3proxy
         rc-update add 3proxy default >/dev/null 2>&1
@@ -247,18 +247,18 @@ RC_EOF
     cd /usr/local/etc/3proxy
     
     # 杀死可能存在的进程
-    pkill -f "3proxy" 2>/dev/null || true
+    pkill -x "3proxy" 2>/dev/null || true
     sleep 1
     
     # 直接启动测试
     /usr/local/bin/3proxy 3proxy.cfg &
     sleep 3
     
-    if pgrep -f "3proxy" >/dev/null; then
+    if pgrep -x "3proxy" >/dev/null; then
         echo -e "${GREEN}✓ 3proxy启动成功${NC}"
         
         # 杀死测试进程，用systemd启动
-        pkill -f "3proxy"
+        pkill -x "3proxy"
         sleep 1
         
         if [[ -d /run/systemd/system ]] && systemctl start 3proxy; then
@@ -278,7 +278,7 @@ RC_EOF
     
     # 最终验证
     sleep 2
-    if pgrep -f "3proxy" >/dev/null; then
+    if pgrep -x "3proxy" >/dev/null; then
         echo -e "${GREEN}✓ 3proxy运行正常${NC}"
     else
         echo -e "${RED}✗ 3proxy未运行${NC}"
@@ -308,7 +308,7 @@ uninstall() {
     echo -e "${YELLOW}卸载3proxy中...${NC}"
     systemctl stop 3proxy 2>/dev/null || true
     systemctl disable 3proxy 2>/dev/null || true
-    pkill -f "3proxy" 2>/dev/null || true
+    pkill -x "3proxy" 2>/dev/null || true
     rc-service 3proxy stop 2>/dev/null || true
     rc-update del 3proxy default 2>/dev/null || true
     rm -f /etc/systemd/system/3proxy.service /etc/init.d/3proxy
@@ -379,20 +379,20 @@ EOF
     
     # 停止现有进程
     systemctl stop 3proxy 2>/dev/null || true
-    pkill -f "3proxy" 2>/dev/null || true
+    pkill -x "3proxy" 2>/dev/null || true
     sleep 1
     
     # 启动服务
     cd /usr/local/etc/3proxy
     if systemctl start 3proxy 2>/dev/null; then
         sleep 2
-        if pgrep -f "3proxy" >/dev/null; then
+        if pgrep -x "3proxy" >/dev/null; then
             echo -e "${GREEN}✓ 配置更新成功${NC}"
         else
             echo -e "${YELLOW}systemctl异常，尝试直接启动...${NC}"
             /usr/local/bin/3proxy 3proxy.cfg &
             sleep 2
-            if pgrep -f "3proxy" >/dev/null; then
+            if pgrep -x "3proxy" >/dev/null; then
                 echo -e "${GREEN}✓ 配置更新成功${NC}"
             else
                 echo -e "${RED}✗ 服务启动失败${NC}"
@@ -403,7 +403,7 @@ EOF
         echo -e "${YELLOW}systemctl启动失败，尝试直接启动...${NC}"
         /usr/local/bin/3proxy 3proxy.cfg &
         sleep 2
-        if pgrep -f "3proxy" >/dev/null; then
+        if pgrep -x "3proxy" >/dev/null; then
             echo -e "${GREEN}✓ 配置更新成功${NC}"
         else
             echo -e "${RED}✗ 服务启动失败${NC}"
@@ -516,7 +516,7 @@ network_fix() {
     
     # 停止服务
     systemctl stop 3proxy 2>/dev/null || true
-    pkill -f "3proxy" 2>/dev/null || true
+    pkill -x "3proxy" 2>/dev/null || true
     sleep 1
     
     # 创建优化的配置文件 - 保持原端口
@@ -551,7 +551,7 @@ EOF
     
     if systemctl start 3proxy 2>/dev/null; then
         sleep 2
-        if pgrep -f "3proxy" >/dev/null; then
+        if pgrep -x "3proxy" >/dev/null; then
             echo -e "${GREEN}✓ 服务重启成功${NC}"
         else
             echo -e "${YELLOW}systemctl异常，使用直接启动${NC}"
@@ -566,7 +566,7 @@ EOF
     
     # 6. 最终验证
     echo -e "${BLUE}6. 验证修复结果...${NC}"
-    if pgrep -f "3proxy" >/dev/null && ss -tlnp | grep ":$socks_port " >/dev/null; then
+    if pgrep -x "3proxy" >/dev/null && ss -tlnp | grep ":$socks_port " >/dev/null; then
         echo -e "${GREEN}✓ 3proxy运行正常${NC}"
         
         # 显示连接信息
@@ -610,7 +610,7 @@ check_status() {
     echo
     
     # 检查进程
-    if pgrep -f "3proxy" >/dev/null; then
+    if pgrep -x "3proxy" >/dev/null; then
         echo -e "${GREEN}✓ 3proxy进程运行中${NC}"
         
         # 显示进程信息
@@ -662,7 +662,7 @@ check_status() {
             echo "尝试启动服务..."
             systemctl start 3proxy
             sleep 2
-            if pgrep -f "3proxy" >/dev/null; then
+            if pgrep -x "3proxy" >/dev/null; then
                 echo -e "${GREEN}✓ 服务启动成功${NC}"
             else
                 echo -e "${RED}✗ 服务启动失败${NC}"
@@ -736,7 +736,7 @@ deep_test() {
         
         # 重新创建无认证配置进行测试
         echo -e "${YELLOW}创建测试配置...${NC}"
-        pkill -f "3proxy" 2>/dev/null || true
+        pkill -x "3proxy" 2>/dev/null || true
         
         cat > /tmp/test_3proxy.cfg << EOF
 nserver 8.8.8.8
@@ -782,7 +782,7 @@ EOF
     
     # 停止现有服务
     systemctl stop 3proxy 2>/dev/null || true
-    pkill -f "3proxy" 2>/dev/null || true
+    pkill -x "3proxy" 2>/dev/null || true
     sleep 2
     
     # 创建最简单最兼容的配置
@@ -819,7 +819,7 @@ EOF
     /usr/local/bin/3proxy 3proxy.cfg &
     sleep 3
     
-    if pgrep -f "3proxy" >/dev/null; then
+    if pgrep -x "3proxy" >/dev/null; then
         echo -e "${GREEN}✓ 3proxy启动成功${NC}"
         
         # 显示监听状态

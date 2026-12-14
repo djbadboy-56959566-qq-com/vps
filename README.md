@@ -14,7 +14,7 @@ NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/tool.sh)
 ```
 
-菜单：1) s.sh 2) s5.sh 3) sb.sh 4) hy2.sh 5) xray 6) ha.sh 监控 7) 安装看门狗 8) 卸载看门狗 0) 退出。子脚本先下载校验再执行，交互输入正常。
+菜单：1) s.sh 2) s5.sh 3) sb.sh 4) hy2.sh 5) xray 6) mt.sh 7) ha.sh 监控 8) 安装看门狗 9) 卸载看门狗 0) 退出。子脚本先下载校验再执行，交互输入正常。
 
 ---
 
@@ -76,7 +76,18 @@ bash <(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/xray-argo-onekey.sh)"
 ```
 
-## 6. ha.sh — CPU 线程监控
+## 6. mt.sh — MTProto 代理（mtg 内核）
+
+- 核心：mtg（9seconds/mtg，Go 静态二进制，小内存优化，concurrency 已调小适配小鸡）
+- 适用：root 权限的 VPS，内存 128MB 起，amd64 / arm64 / armv7 / armv6 / 386 / mips，systemd 或 OpenRC
+- 功能：菜单式——安装 / 卸载 / 查看状态链接 / 重启；自定义端口（默认 443）和伪装域名（FakeTLS）；systemd/OpenRC 托管
+- 输出：`tg://proxy?...` + `https://t.me/proxy?...`，TG 一点连接（MTProto 专用，只能给 Telegram 用）
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/mt.sh)
+```
+
+## 7. ha.sh — CPU 线程监控
 
 - 核心：`ps` + `awk`，无安装、无依赖
 - 功能：每秒刷新，显示 CPU 占用最高的 20 个线程，超过 10% 高亮标红，Ctrl+C 退出
@@ -99,6 +110,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/
 | `s5` | s5.sh 菜单（3proxy） |
 | `sb` | sb.sh 菜单（sing-box） |
 | `hy2` | hy2.sh 菜单（Hysteria2） |
+| `mt` | mt.sh 菜单（MTProto） |
 | `xargo` | xray-argo 菜单（xray 已被内核占用，故用 xargo） |
 | `ha` | ha.sh CPU 线程监控 |
 
@@ -115,7 +127,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/
 
 ## 看门狗 watchdog.sh — 重启自启 + 掉线拉起
 
-通过工具箱菜单 7 安装（需 root）。自动检测服务器上装了哪些脚本的服务（microsocks / 3proxy / sing-box / hysteria / xray），装了哪个守哪个：
+通过工具箱菜单 7 安装（需 root）。自动检测服务器上装了哪些脚本的服务（microsocks / 3proxy / sing-box / mtg / hysteria / xray），装了哪个守哪个：
 
 - 有 systemd：开机 30 秒后巡检，之后每 5 分钟一次（timer），并把已装服务设为开机自启
 - 无 systemd（LXC/NAT 机）：走 cron，`@reboot` + 每 5 分钟巡检，无 systemd 时按 unit 文件里的启动命令直接拉起

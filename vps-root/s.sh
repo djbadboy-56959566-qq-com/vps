@@ -89,7 +89,8 @@ check_virt() {
     
     # 检测NAT
     local wan_ip=$(curl -s https://api.ipify.org)
-    local lan_ip=$(hostname -I | awk '{print $1}')
+    local lan_ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+    [[ -z "$lan_ip" ]] && lan_ip=$(ip -4 addr show scope global 2>/dev/null | awk '/inet /{split($2,a,"/"); print a[1]; exit}')
     
     if [[ "$wan_ip" != "$lan_ip" ]]; then
         echo -e "${YELLOW}检测到可能是NAT环境${PLAIN}"
@@ -233,7 +234,7 @@ command="/usr/local/bin/microsocks"
 command_args="-i 0.0.0.0 -p $PORT -u $USERNAME -P $PASSWORD"
 command_background=true
 pidfile="/run/microsocks.pid"
-depend() { need net; }
+depend() { use net; }
 RC_EOF
         chmod +x /etc/init.d/microsocks
         rc-update add microsocks default >/dev/null 2>&1

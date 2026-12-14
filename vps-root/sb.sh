@@ -159,8 +159,15 @@ install_sb() {
     fi
     echo -e "sing-box v${VERSION} (${SB_ARCH})"
 
+    # Alpine/musl 必须用 musl 版官方包，glibc 版跑不起来
+    SB_SUFFIX=""
+    if [[ -f /etc/alpine-release ]] || ldd --version 2>&1 | grep -qi musl; then
+        case "$SB_ARCH" in
+            amd64|arm64|armv7) SB_SUFFIX="-musl" ;;
+        esac
+    fi
     TMP_DIR=$(mktemp -d)
-    PKG="sing-box-${VERSION}-linux-${SB_ARCH}.tar.gz"
+    PKG="sing-box-${VERSION}-linux-${SB_ARCH}${SB_SUFFIX}.tar.gz"
     echo -e "${BLUE}正在下载...${PLAIN}"
     if ! curl -fsSL --max-time 300 "https://github.com/SagerNet/sing-box/releases/download/v${VERSION}/${PKG}" -o "${TMP_DIR}/${PKG}"; then
         echo -e "${RED}下载失败${PLAIN}"; rm -rf "$TMP_DIR"; return 1
@@ -168,7 +175,7 @@ install_sb() {
     if ! tar -xzf "${TMP_DIR}/${PKG}" -C "$TMP_DIR"; then
         echo -e "${RED}解压失败，下载内容无效${PLAIN}"; rm -rf "$TMP_DIR"; return 1
     fi
-    install -m 755 "${TMP_DIR}/sing-box-${VERSION}-linux-${SB_ARCH}/sing-box" "$BIN" || {
+    install -m 755 "${TMP_DIR}/sing-box-${VERSION}-linux-${SB_ARCH}${SB_SUFFIX}/sing-box" "$BIN" || {
         echo -e "${RED}安装二进制失败${PLAIN}"; rm -rf "$TMP_DIR"; return 1; }
     rm -rf "$TMP_DIR"
 
@@ -218,11 +225,30 @@ LimitNOFILE=1048576
 [Install]
 WantedBy=multi-user.target
 UNIT_EOF
-    systemctl daemon-reload
-    systemctl enable sing-box >/dev/null 2>&1
-    systemctl restart sing-box
+    if [[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
+        systemctl daemon-reload
+        systemctl enable sing-box >/dev/null 2>&1
+        systemctl restart sing-box
+    elif command -v rc-service >/dev/null 2>&1; then
+        cat > /etc/init.d/sing-box <<'RC_EOF'
+#!/sbin/openrc-run
+name="sing-box"
+description="sing-box SOCKS5 service"
+command="/usr/local/bin/sing-box"
+command_args="run -c /etc/sing-box/config.json"
+command_background=true
+pidfile="/run/sing-box.pid"
+depend() { use net; }
+RC_EOF
+        chmod +x /etc/init.d/sing-box
+        rc-update add sing-box default >/dev/null 2>&1
+        rc-service sing-box restart
+    else
+        pkill -x sing-box 2>/dev/null || true
+        nohup "$BIN" run -c "$CONF" >/dev/null 2>&1 &
+    fi
     sleep 2
-    if systemctl is-active --quiet sing-box; then
+    if pgrep -x sing-box >/dev/null 2>&1 || ss -ltn 2>/dev/null | grep -q ":${PORT} " || netstat -ltn 2>/dev/null | grep -q ":${PORT} " || (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
         show_link "$PORT" "$USER_NAME" "$PASSWORD"
     else
         echo -e "${RED}服务启动失败，查看日志: journalctl -u sing-box -n 30${PLAIN}"
@@ -233,9 +259,12 @@ UNIT_EOF
 uninstall_sb() {
     systemctl stop sing-box >/dev/null 2>&1
     systemctl disable sing-box >/dev/null 2>&1
-    rm -f "$BIN" "$UNIT"
+    rc-service sing-box stop >/dev/null 2>&1
+    rc-update del sing-box default >/dev/null 2>&1
+    pkill -x sing-box 2>/dev/null || true
+    rm -f "$BIN" "$UNIT" /etc/init.d/sing-box
     rm -rf "$CONF_DIR"
-    systemctl daemon-reload
+    systemctl daemon-reload 2>/dev/null || true
     echo -e "${GREEN}sing-box SOCKS5 已卸载${PLAIN}"
 }
 
@@ -244,7 +273,8 @@ status_sb() {
         echo -e "${YELLOW}未安装 sing-box${PLAIN}"; return
     fi
     "$BIN" version | head -1
-    echo -n "服务状态: "; systemctl is-active sing-box
+    echo -n "服务状态: "
+    if pgrep -x sing-box >/dev/null 2>&1; then echo active; else echo inactive; fi
     if [[ -f "$INFO" ]]; then
         read -r PORT USER_NAME PASSWORD < "$INFO"
         show_link "$PORT" "$USER_NAME" "$PASSWORD"
@@ -264,7 +294,10 @@ case "$choice" in
     1) install_sb ;;
     2) uninstall_sb ;;
     3) status_sb ;;
-    4) systemctl restart sing-box && echo -e "${GREEN}已重启${PLAIN}" ;;
+    4) if [[ -d /run/systemd/system ]]; then systemctl restart sing-box
+       elif command -v rc-service >/dev/null 2>&1; then rc-service sing-box restart
+       else pkill -x sing-box 2>/dev/null; nohup "$BIN" run -c "$CONF" >/dev/null 2>&1 & fi
+       echo -e "${GREEN}已重启${PLAIN}" ;;
     5) exit 0 ;;
     *) echo -e "${RED}无效选择${PLAIN}" ;;
 esac
