@@ -211,7 +211,6 @@ install_cloudflared() {
             echo -e "${YELLOW}架构 ${ARCH} 未在常见列表，按同名包尝试下载，继续正常运行${PLAIN}"
             ;;
     esac
-    esac
     
     # 下载并安装Cloudflared
     ${SUDO} curl -fLo /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${ARCH}
