@@ -338,7 +338,7 @@ show_info() {
 
 # 主函数
 main() {
-    if [[ "$1" == "info" || "$1" == "s" ]]; then
+    if [[ "$1" == "info" || "$1" == "s" || "$(basename "$0")" == "s" ]]; then
         show_info
         return
     fi
