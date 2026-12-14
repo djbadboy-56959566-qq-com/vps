@@ -11,6 +11,25 @@ CYAN='\033[0;36m'
 WHITE='\033[1;37m'
 NC='\033[0m'
 
+# 快捷命令 s5：运行一次自动创建，之后直接输入 s5 打开
+SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+ensure_shortcut() {
+    [[ $EUID -ne 0 ]] && return
+    [[ "$SCRIPT_PATH" == "/usr/local/bin/s5" ]] && return
+    if [[ -f "$SCRIPT_PATH" ]] && grep -q '3proxy' "$SCRIPT_PATH" 2>/dev/null; then
+        chmod +x "$SCRIPT_PATH" 2>/dev/null || true
+        ln -sf "$SCRIPT_PATH" "/usr/local/bin/s5" 2>/dev/null
+    else
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s5.sh" -o "/usr/local/bin/s5" 2>/dev/null \
+            && head -n 1 "/usr/local/bin/s5" | grep -q '^#!/bin/bash'; then
+            chmod +x "/usr/local/bin/s5"
+        else
+            rm -f "/usr/local/bin/s5"
+        fi
+    fi
+}
+ensure_shortcut
+
 show_banner() {
     clear
     echo -e "${CYAN}"

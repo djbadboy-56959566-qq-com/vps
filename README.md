@@ -88,6 +88,31 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1
 
 ---
 
+## 快捷命令
+
+每个脚本运行一次后自动创建快捷命令（需 root），之后直接输入即可打开对应菜单/查看配置：
+
+| 快捷命令 | 打开 |
+|---|---|
+| `djkyc` | 工具箱总菜单 |
+| `s` | s.sh 配置查看（microsocks） |
+| `s5` | s5.sh 菜单（3proxy） |
+| `sb` | sb.sh 菜单（sing-box） |
+| `hy2` | hy2.sh 菜单（Hysteria2） |
+| `xargo` | xray-argo 菜单（xray 已被内核占用，故用 xargo） |
+| `ha` | ha.sh CPU 线程监控 |
+
+## 按内存选脚本
+
+| 内存 | 推荐 | 说明 |
+|---|---|---|
+| <128MB | s.sh | microsocks 占用 1MB 级，TG 一点连接 |
+| 128-256MB | s.sh / s5.sh | s5 是 3proxy 菜单管理，运行时几 MB |
+| 256-512MB | sb.sh / hy2.sh | sing-box、Hysteria2 内核几十 MB，性能和伪装更好 |
+| ≥512MB | xray-argo | VLESS Reality / VMess+Argo / SS2022，功能最全，占用最高 |
+
+只给 TG 挂代理：任何内存都优先 s.sh；要协议伪装过墙：512MB 以上选 hy2 或 xray。
+
 ## 看门狗 watchdog.sh — 重启自启 + 掉线拉起
 
 通过工具箱菜单 7 安装（需 root）。自动检测服务器上装了哪些脚本的服务（microsocks / 3proxy / sing-box / hysteria / xray），装了哪个守哪个：

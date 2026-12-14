@@ -11,6 +11,25 @@ YELLOW="\033[33m"
 BLUE="\033[36m"
 PLAIN="\033[0m"
 
+# 快捷命令 xargo：运行一次自动创建，之后直接输入 xargo 打开
+SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+ensure_shortcut() {
+    [[ $EUID -ne 0 ]] && return
+    [[ "$SCRIPT_PATH" == "/usr/local/bin/xargo" ]] && return
+    if [[ -f "$SCRIPT_PATH" ]] && grep -q 'Xray' "$SCRIPT_PATH" 2>/dev/null; then
+        chmod +x "$SCRIPT_PATH" 2>/dev/null || true
+        ln -sf "$SCRIPT_PATH" "/usr/local/bin/xargo" 2>/dev/null
+    else
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/xray-argo-onekey.sh" -o "/usr/local/bin/xargo" 2>/dev/null \
+            && head -n 1 "/usr/local/bin/xargo" | grep -q '^#!/bin/bash'; then
+            chmod +x "/usr/local/bin/xargo"
+        else
+            rm -f "/usr/local/bin/xargo"
+        fi
+    fi
+}
+ensure_shortcut
+
 # 显示欢迎信息
 echo -e "${GREEN}欢迎使用Xray+Argo一键安装脚本${PLAIN}"
 echo -e "${GREEN}By: djkyc    $(date +%Y-%m-%d)${PLAIN}"

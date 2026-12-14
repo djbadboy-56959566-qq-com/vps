@@ -19,6 +19,25 @@ if [[ $EUID -ne 0 ]]; then
     exit 1
 fi
 
+# 快捷命令 sb：运行一次自动创建，之后直接输入 sb 打开
+SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+ensure_shortcut() {
+    [[ $EUID -ne 0 ]] && return
+    [[ "$SCRIPT_PATH" == "/usr/local/bin/sb" ]] && return
+    if [[ -f "$SCRIPT_PATH" ]] && grep -q 'sing-box' "$SCRIPT_PATH" 2>/dev/null; then
+        chmod +x "$SCRIPT_PATH" 2>/dev/null || true
+        ln -sf "$SCRIPT_PATH" "/usr/local/bin/sb" 2>/dev/null
+    else
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/sb.sh" -o "/usr/local/bin/sb" 2>/dev/null \
+            && head -n 1 "/usr/local/bin/sb" | grep -q '^#!/bin/bash'; then
+            chmod +x "/usr/local/bin/sb"
+        else
+            rm -f "/usr/local/bin/sb"
+        fi
+    fi
+}
+ensure_shortcut
+
 banner() {
     clear
     echo -e "${GREEN} ____  ___ _   _  ____      ____   _____  __ ${PLAIN}"

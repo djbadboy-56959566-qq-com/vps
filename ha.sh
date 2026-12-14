@@ -5,6 +5,25 @@
 THRESHOLD=10  # CPU 使用率阈值百分比
 INTERVAL=1    # 刷新间隔，秒
 
+# 快捷命令 ha：运行一次自动创建，之后直接输入 ha 打开
+SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+ensure_shortcut() {
+    [[ $EUID -ne 0 ]] && return
+    [[ "$SCRIPT_PATH" == "/usr/local/bin/ha" ]] && return
+    if [[ -f "$SCRIPT_PATH" ]] && grep -q 'High CPU' "$SCRIPT_PATH" 2>/dev/null; then
+        chmod +x "$SCRIPT_PATH" 2>/dev/null || true
+        ln -sf "$SCRIPT_PATH" "/usr/local/bin/ha" 2>/dev/null
+    else
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/ha.sh" -o "/usr/local/bin/ha" 2>/dev/null \
+            && head -n 1 "/usr/local/bin/ha" | grep -q '^#!/bin/bash'; then
+            chmod +x "/usr/local/bin/ha"
+        else
+            rm -f "/usr/local/bin/ha"
+        fi
+    fi
+}
+ensure_shortcut
+
 while true; do
     clear
     echo "High CPU Threads Monitor (Threshold: $THRESHOLD%) - $(date)"

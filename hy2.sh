@@ -3,6 +3,25 @@
 # 等待1秒, 避免curl下载脚本的打印与脚本本身的显示冲突
 sleep 1
 
+# 快捷命令 hy2：运行一次自动创建，之后直接输入 hy2 打开
+SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+ensure_shortcut() {
+    [[ $EUID -ne 0 ]] && return
+    [[ "$SCRIPT_PATH" == "/usr/local/bin/hy2" ]] && return
+    if [[ -f "$SCRIPT_PATH" ]] && grep -q 'Hysteria2' "$SCRIPT_PATH" 2>/dev/null; then
+        chmod +x "$SCRIPT_PATH" 2>/dev/null || true
+        ln -sf "$SCRIPT_PATH" "/usr/local/bin/hy2" 2>/dev/null
+    else
+        if curl -fsSL "https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/hy2.sh" -o "/usr/local/bin/hy2" 2>/dev/null \
+            && head -n 1 "/usr/local/bin/hy2" | grep -q '^#!/bin/bash'; then
+            chmod +x "/usr/local/bin/hy2"
+        else
+            rm -f "/usr/local/bin/hy2"
+        fi
+    fi
+}
+ensure_shortcut
+
 # 设置所有输出为绿色，并且不会被重置
 echo -e "\e[92m"
 
