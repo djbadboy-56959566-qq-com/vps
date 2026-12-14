@@ -143,7 +143,7 @@ show_menu() {
 run_script() {
     local file="$1" name="$2"
     local tmp
-    tmp=$(mktemp /tmp/djkyc-tool-XXXXXX.sh)
+    tmp=$(mktemp /tmp/djkyc-tool.XXXXXX)
     echo -e "${BLUE}正在下载 ${name} ...${PLAIN}"
     if ! curl -fsSL "${REPO_RAW}/${file}" -o "$tmp" || ! head -n 1 "$tmp" | grep -q '^#!/bin/bash'; then
         echo -e "${RED}${name} 下载失败，请检查网络后重试${PLAIN}"
