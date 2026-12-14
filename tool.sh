@@ -62,6 +62,8 @@ show_menu() {
     echo -e " 4. hy2.sh  Hysteria2           协议伪装  客户端导入"
     echo -e " 5. xray    VLESS/VMess+Argo/SS 功能最全  客户端导入"
     echo -e " 6. ha.sh   CPU线程监控          无安装"
+    echo -e " 7. 看门狗  重启自启+掉线拉起    已装脚本自动守护"
+    echo -e " 8. 卸载看门狗"
     echo -e " 0. 退出"
     echo -e "${BLUE}----------------------------------------${PLAIN}"
 }
@@ -84,12 +86,80 @@ run_script() {
     return $rc
 }
 
+# ---------- 看门狗 ----------
+install_watchdog() {
+    if [[ $EUID -ne 0 ]]; then
+        echo -e "${RED}安装看门狗需要root权限${PLAIN}"; return 1
+    fi
+    echo -e "${BLUE}正在安装看门狗...${PLAIN}"
+    if ! curl -fsSL "${REPO_RAW}/watchdog.sh" -o /usr/local/bin/djkyc-watchdog \
+        || ! head -n 1 /usr/local/bin/djkyc-watchdog | grep -q '^#!/bin/bash'; then
+        echo -e "${RED}看门狗下载失败${PLAIN}"; rm -f /usr/local/bin/djkyc-watchdog; return 1
+    fi
+    chmod +x /usr/local/bin/djkyc-watchdog
+    # 已装的服务顺手设为开机自启
+    if [[ -d /run/systemd/system ]]; then
+        for svc in microsocks 3proxy hysteria-server xray; do
+            [[ -f "/etc/systemd/system/${svc}.service" ]] && systemctl enable "$svc" >/dev/null 2>&1
+        done
+        cat > /etc/systemd/system/djkyc-watchdog.service <<'UNIT'
+[Unit]
+Description=Djkyc watchdog - restart installed proxy services
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/djkyc-watchdog
+UNIT
+        cat > /etc/systemd/system/djkyc-watchdog.timer <<'UNIT'
+[Unit]
+Description=Djkyc watchdog timer
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+Unit=djkyc-watchdog.service
+
+[Install]
+WantedBy=timers.target
+UNIT
+        systemctl daemon-reload
+        systemctl enable --now djkyc-watchdog.timer >/dev/null 2>&1
+        echo -e "${GREEN}看门狗已安装（systemd）：开机30秒后巡检，之后每5分钟一次${PLAIN}"
+    else
+        # 无 systemd 的 LXC/NAT 机走 cron
+        ( crontab -l 2>/dev/null | grep -v djkyc-watchdog
+          echo "@reboot sleep 30 && /usr/local/bin/djkyc-watchdog"
+          echo "*/5 * * * * /usr/local/bin/djkyc-watchdog" ) | crontab -
+        echo -e "${GREEN}看门狗已安装（cron）：重启后30秒巡检，之后每5分钟一次${PLAIN}"
+    fi
+    echo -e "守护对象（装了哪个守哪个）：microsocks / 3proxy / hysteria / xray"
+    echo -e "日志: /var/log/djkyc-watchdog.log"
+    /usr/local/bin/djkyc-watchdog
+    echo -e "${GREEN}已立即巡检一次${PLAIN}"
+}
+
+uninstall_watchdog() {
+    if [[ $EUID -ne 0 ]]; then
+        echo -e "${RED}卸载看门狗需要root权限${PLAIN}"; return 1
+    fi
+    if [[ -d /run/systemd/system ]]; then
+        systemctl disable --now djkyc-watchdog.timer >/dev/null 2>&1
+        rm -f /etc/systemd/system/djkyc-watchdog.service /etc/systemd/system/djkyc-watchdog.timer
+        systemctl daemon-reload
+    fi
+    crontab -l 2>/dev/null | grep -v djkyc-watchdog | crontab - 2>/dev/null
+    rm -f /usr/local/bin/djkyc-watchdog
+    echo -e "${GREEN}看门狗已卸载（代理服务本身不受影响）${PLAIN}"
+}
+
 main() {
     detect_machine
     while true; do
         show_header
         show_menu
-        read -r -p "请选择 [0-6]（直接回车=推荐项 ${RECOMMEND}）: " choice
+        read -r -p "请选择 [0-8]（直接回车=推荐项 ${RECOMMEND}）: " choice
         [[ -z "$choice" ]] && choice=$RECOMMEND
         case "$choice" in
             1) run_script "s.sh" "s.sh SOCKS5(microsocks)" ;;
@@ -98,8 +168,10 @@ main() {
             4) run_script "hy2.sh" "hy2.sh Hysteria2" ;;
             5) run_script "xray-argo-onekey.sh" "xray-argo-onekey.sh" ;;
             6) run_script "ha.sh" "ha.sh CPU线程监控" ;;
+            7) install_watchdog ;;
+            8) uninstall_watchdog ;;
             0) echo "已退出"; exit 0 ;;
-            *) echo -e "${RED}无效选择，请输入 0-6${PLAIN}" ;;
+            *) echo -e "${RED}无效选择，请输入 0-8${PLAIN}" ;;
         esac
         echo
         read -r -p "按回车返回工具箱菜单..." _

@@ -14,7 +14,7 @@ NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh)
 ```
 
-菜单：1) s.sh 2) 5.sh 3) s5.sh 4) hy2.sh 5) xray 6) ha.sh 监控 0) 退出。子脚本先下载校验再执行，交互输入正常。
+菜单：1) s.sh 2) 5.sh 3) s5.sh 4) hy2.sh 5) xray 6) ha.sh 监控 7) 安装看门狗 8) 卸载看门狗 0) 退出。子脚本先下载校验再执行，交互输入正常。
 
 ---
 
@@ -85,6 +85,17 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/ha.sh)
 ```
+
+---
+
+## 看门狗 watchdog.sh — 重启自启 + 掉线拉起
+
+通过工具箱菜单 7 安装（需 root）。自动检测服务器上装了哪些脚本的服务（microsocks / 3proxy / hysteria / xray），装了哪个守哪个：
+
+- 有 systemd：开机 30 秒后巡检，之后每 5 分钟一次（timer），并把已装服务设为开机自启
+- 无 systemd（LXC/NAT 机）：走 cron，`@reboot` + 每 5 分钟巡检，无 systemd 时按 unit 文件里的启动命令直接拉起
+- 日志：`/var/log/djkyc-watchdog.log`
+- 注意：Argo 临时隧道重启后域名会变、旧链接失效，不自动拉起，需重跑 xray 脚本选项 2
 
 ---
 
