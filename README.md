@@ -21,7 +21,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/
 ## 1. s.sh — SOCKS5 一键安装（推荐）
 
 - 核心：microsocks（现场下载源码编译）
-- 适用：root 权限的 VPS，apt / yum / dnf，x86_64 / aarch64 / armv7l
+- 适用：root 权限的 VPS，apt / yum / apk(Alpine)，systemd 或 OpenRC / dnf / apk(Alpine)，systemd 或 OpenRC，架构不限（源码编译）
 - 功能：检测虚拟化环境、公网 IP、架构；自定义端口/用户名/密码（可无认证）；systemd 托管；快捷命令 `s` 查看配置；可选系统优化（默认不做，合并自原 5.sh，5.sh 已删除）
 - 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
 
@@ -32,7 +32,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/
 ## 2. s5.sh — 3proxy 管理器
 
 - 核心：3proxy 0.9.4（源码编译），适合内存小于 256MB 的小鸡
-- 适用：root 权限的 VPS，apt / yum
+- 适用：root 权限的 VPS，apt / yum / apk(Alpine)，systemd 或 OpenRC
 - 功能：菜单式管理——安装 / 卸载 / 修改配置 / 查看状态 / 网络修复 / 深度测试；自定义端口用户密码；systemd 托管
 - 输出：`https://t.me/socks?...`，TG 一点连接
 - 备注：2026-12-14 已修复密码文件格式（`用户:CL:密码`），旧版认证永远失败

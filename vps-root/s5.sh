@@ -141,6 +141,8 @@ install() {
         }
     elif command -v yum >/dev/null; then
         yum install -y -q gcc make wget curl
+    elif command -v apk >/dev/null; then
+        apk add --no-cache gcc make wget curl musl-dev linux-headers bash
     fi
     
     # 编译3proxy
@@ -218,10 +220,27 @@ WorkingDirectory=/usr/local/etc/3proxy
 WantedBy=multi-user.target
 EOF
     
+    # Alpine/OpenRC 开机自启（无systemd时）
+    if [[ ! -d /run/systemd/system ]] && command -v rc-service >/dev/null 2>&1; then
+        cat > /etc/init.d/3proxy <<'RC_EOF'
+#!/sbin/openrc-run
+name="3proxy"
+description="3proxy SOCKS5 Server"
+command="/usr/local/bin/3proxy"
+command_args="/usr/local/etc/3proxy/3proxy.cfg"
+command_background=true
+pidfile="/run/3proxy.pid"
+depend() { need net; }
+RC_EOF
+        chmod +x /etc/init.d/3proxy
+        rc-update add 3proxy default >/dev/null 2>&1
+        echo -e "${GREEN}✓ OpenRC开机自启已配置${NC}"
+    fi
+
     # 启动服务
     echo "启动3proxy服务..."
-    systemctl daemon-reload
-    systemctl enable 3proxy
+    systemctl daemon-reload 2>/dev/null || true
+    systemctl enable 3proxy 2>/dev/null || true
     
     # 先测试直接启动
     echo "测试3proxy启动..."
@@ -242,10 +261,12 @@ EOF
         pkill -f "3proxy"
         sleep 1
         
-        if systemctl start 3proxy; then
+        if [[ -d /run/systemd/system ]] && systemctl start 3proxy; then
             echo -e "${GREEN}✓ systemd服务启动成功${NC}"
+        elif command -v rc-service >/dev/null 2>&1 && rc-service 3proxy restart >/dev/null 2>&1; then
+            echo -e "${GREEN}✓ OpenRC服务启动成功${NC}"
         else
-            echo -e "${YELLOW}systemd启动失败，使用直接启动${NC}"
+            echo -e "${YELLOW}服务管理器启动失败，使用直接启动${NC}"
             /usr/local/bin/3proxy /usr/local/etc/3proxy/3proxy.cfg &
         fi
     else
@@ -288,7 +309,9 @@ uninstall() {
     systemctl stop 3proxy 2>/dev/null || true
     systemctl disable 3proxy 2>/dev/null || true
     pkill -f "3proxy" 2>/dev/null || true
-    rm -f /etc/systemd/system/3proxy.service
+    rc-service 3proxy stop 2>/dev/null || true
+    rc-update del 3proxy default 2>/dev/null || true
+    rm -f /etc/systemd/system/3proxy.service /etc/init.d/3proxy
     rm -f /usr/local/bin/3proxy /usr/local/bin/start_3proxy.sh
     rm -rf /usr/local/etc/3proxy
     rm -rf /var/log/3proxy

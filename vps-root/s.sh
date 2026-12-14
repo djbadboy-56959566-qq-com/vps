@@ -145,6 +145,8 @@ install_deps() {
         yum install -y curl wget tar gzip
     elif command -v dnf &>/dev/null; then
         dnf install -y curl wget tar gzip
+    elif command -v apk &>/dev/null; then
+        apk add --no-cache curl wget tar gzip bash
     else
         echo -e "${RED}不支持的包管理器${PLAIN}"
         exit 1
@@ -179,6 +181,8 @@ install_microsocks() {
         yum install -y gcc make
     elif command -v dnf &>/dev/null; then
         dnf install -y gcc make
+    elif command -v apk &>/dev/null; then
+        apk add --no-cache gcc make musl-dev
     fi
     
     # 编译
@@ -196,8 +200,8 @@ install_microsocks() {
 
 # 配置systemd服务
 setup_service() {
-    echo -e "${BLUE}正在配置systemd服务...${PLAIN}"
-    
+    # 保留 systemd unit 文件（看门狗靠它解析启动命令），按系统实际启动
+    mkdir -p /etc/systemd/system
     cat > /etc/systemd/system/microsocks.service << EOF
 [Unit]
 Description=MicroSocks SOCKS5 Server
@@ -213,11 +217,34 @@ RestartSec=5s
 WantedBy=multi-user.target
 EOF
 
-    systemctl daemon-reload
-    systemctl enable microsocks
-    systemctl start microsocks
-    
-    echo -e "${GREEN}systemd服务配置完成并已启动${PLAIN}"
+    if [[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
+        echo -e "${BLUE}正在配置systemd服务...${PLAIN}"
+        systemctl daemon-reload
+        systemctl enable microsocks
+        systemctl restart microsocks
+        echo -e "${GREEN}systemd服务配置完成并已启动${PLAIN}"
+    elif command -v rc-service >/dev/null 2>&1; then
+        echo -e "${BLUE}检测到Alpine/OpenRC，正在配置OpenRC服务...${PLAIN}"
+        cat > /etc/init.d/microsocks <<RC_EOF
+#!/sbin/openrc-run
+name="microsocks"
+description="MicroSocks SOCKS5 Server"
+command="/usr/local/bin/microsocks"
+command_args="-i 0.0.0.0 -p $PORT -u $USERNAME -P $PASSWORD"
+command_background=true
+pidfile="/run/microsocks.pid"
+depend() { need net; }
+RC_EOF
+        chmod +x /etc/init.d/microsocks
+        rc-update add microsocks default >/dev/null 2>&1
+        rc-service microsocks restart
+        echo -e "${GREEN}OpenRC服务配置完成并已启动（开机自启）${PLAIN}"
+    else
+        echo -e "${YELLOW}无systemd/OpenRC，直接启动（建议装看门狗守护）${PLAIN}"
+        pkill -x microsocks 2>/dev/null || true
+        nohup /usr/local/bin/microsocks -i 0.0.0.0 -p "$PORT" -u "$USERNAME" -P "$PASSWORD" >/dev/null 2>&1 &
+        echo -e "${GREEN}microsocks已直接启动${PLAIN}"
+    fi
 }
 
 # 生成Telegram代理URL
@@ -279,7 +306,10 @@ show_info() {
     get_ip
     echo -e "${GREEN}========================================${PLAIN}"
     echo -e "SOCKS5(microsocks) 配置"
-    echo -n "服务状态: "; systemctl is-active microsocks 2>/dev/null || true
+    echo -n "服务状态: "
+    if [[ -d /run/systemd/system ]]; then systemctl is-active microsocks 2>/dev/null || true
+    elif pgrep -x microsocks >/dev/null 2>&1; then echo "active (OpenRC/直接运行)"
+    else echo "inactive"; fi
     echo -e "IP: ${IP}  端口: ${port}"
     if [[ -n "$user" ]]; then
         echo -e "用户名: ${user}  密码: ${pass}"
