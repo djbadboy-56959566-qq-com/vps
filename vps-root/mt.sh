@@ -2,6 +2,8 @@
 # Djkyc MTProto 代理一键脚本（mtg 内核，小内存优化）
 # 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/mt.sh)
 
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
 BLUE="\033[0;36m"

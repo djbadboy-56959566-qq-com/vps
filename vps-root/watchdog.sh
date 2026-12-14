@@ -4,6 +4,8 @@
 # 检测对象：microsocks(s.sh) / 3proxy(s5.sh) / sing-box(sb.sh) / mtg(mt.sh) / hysteria(hy2.sh) / xray(xray-argo)
 # 说明：Argo临时隧道重启后域名会变、旧链接失效，不自动拉起，需重跑xray脚本选项2
 
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 LOG="/var/log/djkyc-watchdog.log"
 log() { echo "[$(date '+%F %T')] $*" >> "$LOG" 2>/dev/null; }
 

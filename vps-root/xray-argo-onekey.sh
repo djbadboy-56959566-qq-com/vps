@@ -5,6 +5,8 @@
 # By: djkyc $(date +%Y-%m-%d)
 
 # 定义颜色
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 RED="\033[31m"
 GREEN="\033[32m"
 YELLOW="\033[33m"

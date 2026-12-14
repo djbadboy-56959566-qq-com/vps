@@ -3,6 +3,8 @@
 # Djkyc VPS 工具箱：一条命令集中所有脚本，按机型/内存推荐安装
 # 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/tool.sh)
 
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
 BLUE="\033[0;36m"

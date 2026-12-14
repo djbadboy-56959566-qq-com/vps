@@ -2,6 +2,8 @@
 # Djkyc sing-box 内核 SOCKS5 一键脚本
 # 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps/main/vps-root/sb.sh)
 
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
 BLUE="\033[0;36m"

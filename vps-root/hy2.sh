@@ -1,6 +1,8 @@
 #!/bin/bash
 
 # 等待1秒, 避免curl下载脚本的打印与脚本本身的显示冲突
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 sleep 1
 
 # 快捷命令 hy2：运行一次自动创建，之后直接输入 hy2 打开

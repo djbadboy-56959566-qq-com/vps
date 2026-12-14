@@ -2,6 +2,8 @@
 # 文件名：highcpu_threads.sh
 # 实时显示线程 CPU 使用率，超过阈值高亮
 
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 THRESHOLD=10  # CPU 使用率阈值百分比
 INTERVAL=1    # 刷新间隔，秒
 

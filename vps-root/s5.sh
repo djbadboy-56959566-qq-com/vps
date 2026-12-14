@@ -3,6 +3,8 @@
 # 3proxy 管理器 - By:Djkyc
 # 专注3proxy内核，自定义端口用户密码
 
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'

@@ -1,6 +1,8 @@
 #!/bin/bash
 
 # 颜色定义
+# 退格键兼容（FinalShell等终端发送^H）
+stty erase '^H' 2>/dev/null || true
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
 BLUE="\033[0;36m"
