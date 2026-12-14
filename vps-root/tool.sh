@@ -94,8 +94,23 @@ detect_machine() {
     [[ -z "$MEM_MB" ]] && MEM_MB=0
     DISK_GB=$(df -BG / 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
     [[ -z "$DISK_GB" ]] && DISK_GB="?"
-    VIRT=$(systemd-detect-virt 2>/dev/null || echo "未知")
-    [[ "$VIRT" == "none" ]] && VIRT="独立机/物理机"
+    VIRT=$(systemd-detect-virt 2>/dev/null)
+    if [[ -z "$VIRT" || "$VIRT" == "none" ]]; then
+        # Alpine/LXC 无 systemd-detect-virt，按容器特征识别
+        if grep -qa 'container=lxc' /proc/1/environ 2>/dev/null || grep -qa 'lxc' /proc/1/cgroup 2>/dev/null || [[ -f /proc/vz/version ]]; then
+            VIRT="lxc"
+        elif grep -qa 'container=docker' /proc/1/environ 2>/dev/null || [[ -f /.dockerenv ]]; then
+            VIRT="docker"
+        elif grep -qa 'container=' /proc/1/environ 2>/dev/null; then
+            VIRT=$(tr '\0' '\n' < /proc/1/environ 2>/dev/null | grep -m1 '^container=' | cut -d= -f2)
+        elif grep -qi 'hypervisor' /proc/cpuinfo 2>/dev/null; then
+            VIRT="kvm"
+        elif [[ -n "$VIRT" ]]; then
+            VIRT="独立机/物理机"
+        else
+            VIRT="未知"
+        fi
+    fi
 
     # 按内存推荐：microsocks 1MB级 / 3proxy 几MB / hy2、xray 几十MB
     if [[ "$MEM_MB" -lt 256 ]]; then
@@ -129,16 +144,25 @@ show_header() {
 }
 
 show_menu() {
-    echo -e " 1. s.sh    SOCKS5·microsocks 快捷:s   占用最小  TG一点连接  适合机型:内存≤128MB"
-    echo -e " 2. s5.sh   SOCKS5·3proxy    快捷:s5       菜单管理  TG一点连接  适合机型:内存128-256MB"
-    echo -e " 3. sb.sh   SOCKS5·sing-box  快捷:sb     内核强劲  TG一点连接  适合机型:内存256-512MB"
-    echo -e " 4. hy2.sh  Hysteria2        快捷:hy2           协议伪装  客户端导入  适合机型:内存256-512MB"
-    echo -e " 5. xray    VLESS/VMess+Argo/SS 快捷:xargo 功能最全  客户端导入  适合机型:内存≥512MB"
-    echo -e " 6. mt.sh   MTProto·mtg      快捷:mt          TG专用    TG一点连接  适合机型:内存128-256MB"
-    echo -e " 7. ha.sh   CPU线程监控      快捷:ha          无安装               适合机型:任意内存"
-    echo -e " 8. 看门狗  重启自启+掉线拉起    已装脚本自动守护    适合机型:任意内存"
+    # 已装的用绿色 ●已装 标记，未装灰色 ○
+    local m1 m2 m3 m4 m5 m6 m8
+    [[ -x /usr/local/bin/microsocks ]] && m1="${GREEN}●已装${PLAIN}" || m1="○    "
+    [[ -x /usr/local/bin/3proxy ]]     && m2="${GREEN}●已装${PLAIN}" || m2="○    "
+    [[ -x /usr/local/bin/sing-box ]]   && m3="${GREEN}●已装${PLAIN}" || m3="○    "
+    [[ -x /usr/local/bin/hysteria ]]   && m4="${GREEN}●已装${PLAIN}" || m4="○    "
+    [[ -x /usr/local/bin/xray ]]       && m5="${GREEN}●已装${PLAIN}" || m5="○    "
+    [[ -x /usr/local/bin/mtg ]]        && m6="${GREEN}●已装${PLAIN}" || m6="○    "
+    [[ -x /usr/local/bin/djkyc-watchdog ]] && m8="${GREEN}●已装${PLAIN}" || m8="○    "
+    printf " 1. %-28s 快捷:%-6s %b 适合:内存≤128MB\n"    "s.sh SOCKS5·microsocks" "s" "$m1"
+    printf " 2. %-28s 快捷:%-6s %b 适合:内存128-256MB\n" "s5.sh SOCKS5·3proxy" "s5" "$m2"
+    printf " 3. %-28s 快捷:%-6s %b 适合:内存256-512MB\n" "sb.sh SOCKS5·sing-box" "sb" "$m3"
+    printf " 4. %-28s 快捷:%-6s %b 适合:内存256-512MB\n" "hy2.sh Hysteria2" "hy2" "$m4"
+    printf " 5. %-28s 快捷:%-6s %b 适合:内存≥512MB\n"   "xray VLESS/VMess+Argo/SS" "xargo" "$m5"
+    printf " 6. %-28s 快捷:%-6s %b 适合:内存128-256MB\n" "mt.sh MTProto·mtg" "mt" "$m6"
+    echo -e " 7. ha.sh CPU线程监控            快捷:ha     ○     适合:任意内存"
+    echo -e " 8. 看门狗 重启自启+掉线拉起     快捷:-      ${m8} 适合:任意内存"
     echo -e " 9. 卸载看门狗"
-    echo -e "10. 系统更新  自适应当前系统  一键更新          适合机型:任意内存"
+    echo -e "10. 系统更新 自适应一键更新       快捷:-      ○     适合:任意内存"
     echo -e " 0. 退出"
     echo -e "${BLUE}----------------------------------------${PLAIN}"
 }
