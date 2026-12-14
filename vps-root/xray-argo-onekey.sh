@@ -32,9 +32,9 @@ ensure_shortcut
 
 # ---- 当前架构/IP显示 + IPv6机型先装WARP ----
 show_machine_info() {
+    CUR_ARCH=$(uname -m)
     PUB_IPV4=$(curl -s4 --max-time 6 https://api.ipify.org 2>/dev/null)
     PUB_IPV6=$(curl -s6 --max-time 6 https://api64.ipify.org 2>/dev/null)
-    echo -e "\033[0;36m当前架构: $(uname -m)  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}\033[0m"
 }
 ensure_warp_if_ipv6_only() {
     # 有IPv4出口就不用WARP
@@ -83,6 +83,7 @@ ensure_warp_if_ipv6_only
 # 显示欢迎信息
 echo -e "${GREEN}欢迎使用Xray+Argo一键安装脚本${PLAIN}"
 echo -e "${GREEN}By: djkyc    $(date +%Y-%m-%d)${PLAIN}"
+echo -e "${BLUE}当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}${PLAIN}"
 echo -e "————————————————————————————————————"
 
 # 检查是否为root用户
