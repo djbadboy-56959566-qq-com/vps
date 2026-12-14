@@ -293,7 +293,7 @@ optimize_system() {
 
 # 快捷命令 s：链接到脚本自身，进程替换运行时从仓库下载校验
 setup_shortcut() {
-    if [[ -f "$SCRIPT_PATH" && "$SCRIPT_PATH" != /tmp/* && "$SCRIPT_PATH" != /dev/fd/* ]] && grep -q 'microsocks' "$SCRIPT_PATH" 2>/dev/null; then
+    if [[ -f "$SCRIPT_PATH" && "$SCRIPT_PATH" != "/usr/local/bin/s" && "$SCRIPT_PATH" != /tmp/* && "$SCRIPT_PATH" != /dev/fd/* ]] && grep -q 'microsocks' "$SCRIPT_PATH" 2>/dev/null; then
         chmod +x "$SCRIPT_PATH" 2>/dev/null || true
         ln -sf "$SCRIPT_PATH" /usr/local/bin/s
     else

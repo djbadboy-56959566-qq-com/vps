@@ -38,7 +38,7 @@ ensure_watchdog() {
 ensure_shortcut() {
     [[ $EUID -ne 0 ]] && return
     [[ "$SCRIPT_PATH" == "/usr/local/bin/sb" ]] && return
-    if [[ -f "$SCRIPT_PATH" && "$SCRIPT_PATH" != /tmp/* && "$SCRIPT_PATH" != /dev/fd/* ]] && grep -q 'sing-box' "$SCRIPT_PATH" 2>/dev/null; then
+    if [[ -f "$SCRIPT_PATH" && "$SCRIPT_PATH" != "/usr/local/bin/sb" && "$SCRIPT_PATH" != /tmp/* && "$SCRIPT_PATH" != /dev/fd/* ]] && grep -q 'sing-box' "$SCRIPT_PATH" 2>/dev/null; then
         chmod +x "$SCRIPT_PATH" 2>/dev/null || true
         ln -sf "$SCRIPT_PATH" "/usr/local/bin/sb" 2>/dev/null
     else
