@@ -6,6 +6,18 @@ NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 
 
 ---
 
+## 一条命令工具箱（推荐）
+
+所有脚本集中在一个菜单里，自动检测系统/架构/虚拟化/内存/磁盘，按内存给出推荐（<256MB 推 s.sh，256-512MB 推 s5.sh，≥512MB 可选 hy2/xray），直接回车即装推荐项：
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh)
+```
+
+菜单：1) s.sh 2) 5.sh 3) s5.sh 4) hy2.sh 5) xray 6) ha.sh 监控 0) 退出。子脚本先下载校验再执行，交互输入正常。
+
+---
+
 ## 1. s.sh — SOCKS5 一键安装（推荐）
 
 - 核心：microsocks（现场下载源码编译）

@@ -1,0 +1,109 @@
+#!/bin/bash
+
+# Djkyc VPS 工具箱：一条命令集中所有脚本，按机型/内存推荐安装
+# 用法: bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh)
+
+GREEN="\033[0;32m"
+YELLOW="\033[0;33m"
+BLUE="\033[0;36m"
+RED="\033[0;31m"
+PLAIN="\033[0m"
+
+REPO_RAW="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main"
+
+# ---------- 机型检测 ----------
+detect_machine() {
+    ARCH=$(uname -m)
+    if [[ -f /etc/os-release ]]; then
+        OS_NAME=$(. /etc/os-release && echo "$PRETTY_NAME")
+    else
+        OS_NAME=$(uname -s)
+    fi
+    MEM_MB=$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null)
+    [[ -z "$MEM_MB" ]] && MEM_MB=0
+    DISK_GB=$(df -BG / 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
+    [[ -z "$DISK_GB" ]] && DISK_GB="?"
+    VIRT=$(systemd-detect-virt 2>/dev/null || echo "未知")
+    [[ "$VIRT" == "none" ]] && VIRT="独立机/物理机"
+
+    # 按内存推荐：microsocks 1MB级 / 3proxy 几MB / hy2、xray 几十MB
+    if [[ "$MEM_MB" -lt 256 ]]; then
+        RECOMMEND=1
+        RECOMMEND_TEXT="内存 ${MEM_MB}MB 偏小，推荐 1) s.sh（microsocks，占用最小，TG一点连接）"
+    elif [[ "$MEM_MB" -lt 512 ]]; then
+        RECOMMEND=3
+        RECOMMEND_TEXT="内存 ${MEM_MB}MB，推荐 3) s5.sh（3proxy菜单管理）或 1) s.sh（最省）"
+    else
+        RECOMMEND=4
+        RECOMMEND_TEXT="内存 ${MEM_MB}MB 充足，可选 4) hy2.sh / 5) xray（协议伪装），只挂TG仍推荐 1) s.sh"
+    fi
+}
+
+show_header() {
+    clear
+    echo -e "${GREEN}========================================${PLAIN}"
+    echo -e "${GREEN}        Djkyc VPS 工具箱                ${PLAIN}"
+    echo -e "${GREEN}========================================${PLAIN}"
+    echo -e " 系统: ${OS_NAME}"
+    echo -e " 架构: ${ARCH}    虚拟化: ${VIRT}"
+    echo -e " 内存: ${MEM_MB}MB    磁盘可用: ${DISK_GB}GB"
+    if [[ $EUID -ne 0 ]]; then
+        echo -e " ${YELLOW}当前非root：s.sh/5.sh/s5.sh/hy2.sh 需要root，xray和监控可直接跑${PLAIN}"
+    fi
+    echo -e "${BLUE}----------------------------------------${PLAIN}"
+    echo -e " ${YELLOW}★ ${RECOMMEND_TEXT}${PLAIN}"
+    echo -e "${BLUE}----------------------------------------${PLAIN}"
+}
+
+show_menu() {
+    echo -e " 1. s.sh    SOCKS5·microsocks   占用最小  TG一点连接"
+    echo -e " 2. 5.sh    SOCKS5·microsocks   LXC版+快捷命令s  TG一点连接"
+    echo -e " 3. s5.sh   SOCKS5·3proxy       菜单管理  TG一点连接"
+    echo -e " 4. hy2.sh  Hysteria2           协议伪装  客户端导入"
+    echo -e " 5. xray    VLESS/VMess+Argo/SS 功能最全  客户端导入"
+    echo -e " 6. ha.sh   CPU线程监控          无安装"
+    echo -e " 0. 退出"
+    echo -e "${BLUE}----------------------------------------${PLAIN}"
+}
+
+# ---------- 下载并运行子脚本 ----------
+# 先下载到临时文件再执行，保证子脚本的交互输入正常（不能 curl | bash）
+run_script() {
+    local file="$1" name="$2"
+    local tmp
+    tmp=$(mktemp /tmp/djkyc-tool-XXXXXX.sh)
+    echo -e "${BLUE}正在下载 ${name} ...${PLAIN}"
+    if ! curl -fsSL "${REPO_RAW}/${file}" -o "$tmp" || ! head -n 1 "$tmp" | grep -q '^#!/bin/bash'; then
+        echo -e "${RED}${name} 下载失败，请检查网络后重试${PLAIN}"
+        rm -f "$tmp"
+        return 1
+    fi
+    bash "$tmp"
+    local rc=$?
+    rm -f "$tmp"
+    return $rc
+}
+
+main() {
+    detect_machine
+    while true; do
+        show_header
+        show_menu
+        read -r -p "请选择 [0-6]（直接回车=推荐项 ${RECOMMEND}）: " choice
+        [[ -z "$choice" ]] && choice=$RECOMMEND
+        case "$choice" in
+            1) run_script "s.sh" "s.sh SOCKS5(microsocks)" ;;
+            2) run_script "5.sh" "5.sh SOCKS5(microsocks LXC版)" ;;
+            3) run_script "s5.sh" "s5.sh SOCKS5(3proxy)" ;;
+            4) run_script "hy2.sh" "hy2.sh Hysteria2" ;;
+            5) run_script "xray-argo-onekey.sh" "xray-argo-onekey.sh" ;;
+            6) run_script "ha.sh" "ha.sh CPU线程监控" ;;
+            0) echo "已退出"; exit 0 ;;
+            *) echo -e "${RED}无效选择，请输入 0-6${PLAIN}" ;;
+        esac
+        echo
+        read -r -p "按回车返回工具箱菜单..." _
+    done
+}
+
+main
