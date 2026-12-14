@@ -16,7 +16,7 @@ SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
 ensure_shortcut() {
     [[ $EUID -ne 0 ]] && return
     [[ "$SCRIPT_PATH" == "/usr/local/bin/djkyc" ]] && return
-    if [[ -f "$SCRIPT_PATH" ]] && grep -q '工具箱' "$SCRIPT_PATH" 2>/dev/null; then
+    if [[ -f "$SCRIPT_PATH" && "$SCRIPT_PATH" != /tmp/* && "$SCRIPT_PATH" != /dev/fd/* ]] && grep -q '工具箱' "$SCRIPT_PATH" 2>/dev/null; then
         chmod +x "$SCRIPT_PATH" 2>/dev/null || true
         ln -sf "$SCRIPT_PATH" "/usr/local/bin/djkyc" 2>/dev/null
     else
