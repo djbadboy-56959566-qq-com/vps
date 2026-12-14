@@ -1,6 +1,6 @@
 # vps1 脚本集
 
-NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 3proxy）、Hysteria2、Xray + Argo，外加一个 CPU 线程监控。
+NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 3proxy / sing-box）、Hysteria2、Xray + Argo，外加一个 CPU 线程监控。
 
 > TG 一点连接只支持 SOCKS5 格式（`t.me/socks` 链接）。Hysteria2 和 Xray 输出的链接要导入代理客户端（v2rayN、NekoBox 等），TG 里点不开。
 
@@ -14,7 +14,7 @@ NAT VPS / 小鸡 / 大鸡通用的极简一键脚本集：SOCKS5（microsocks / 
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/tool.sh)
 ```
 
-菜单：1) s.sh 2) 5.sh 3) s5.sh 4) hy2.sh 5) xray 6) ha.sh 监控 7) 安装看门狗 8) 卸载看门狗 0) 退出。子脚本先下载校验再执行，交互输入正常。
+菜单：1) s.sh 2) s5.sh 3) sb.sh 4) hy2.sh 5) xray 6) ha.sh 监控 7) 安装看门狗 8) 卸载看门狗 0) 退出。子脚本先下载校验再执行，交互输入正常。
 
 ---
 
@@ -22,25 +22,14 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1
 
 - 核心：microsocks（现场下载源码编译）
 - 适用：root 权限的 VPS，apt / yum / dnf，x86_64 / aarch64 / armv7l
-- 功能：检测虚拟化环境、公网 IP、架构；自定义端口/用户名/密码（可无认证）；systemd 托管
+- 功能：检测虚拟化环境、公网 IP、架构；自定义端口/用户名/密码（可无认证）；systemd 托管；快捷命令 `s` 查看配置；可选系统优化（默认不做，合并自原 5.sh，5.sh 已删除）
 - 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
 
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s.sh)
 ```
 
-## 2. 5.sh — SOCKS5 一键安装（LXC/KVM 版）
-
-- 核心：microsocks（源码编译；上游无预编译二进制，2026-12-14 已修复旧版下载 404 还报成功的问题）
-- 适用：root 权限的 VPS，偏向 LXC/KVM 小鸡
-- 功能：在 s.sh 基础上加系统资源优化、快捷命令 `s` 查看配置、LXC 兼容处理
-- 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
-
-```bash
-bash <(curl -sL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/5.sh)
-```
-
-## 3. s5.sh — 3proxy 管理器
+## 2. s5.sh — 3proxy 管理器
 
 - 核心：3proxy 0.9.4（源码编译），适合内存小于 256MB 的小鸡
 - 适用：root 权限的 VPS，apt / yum
@@ -50,6 +39,17 @@ bash <(curl -sL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/
 
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s5.sh)
+```
+
+## 3. sb.sh — SOCKS5 一键安装（sing-box 内核）
+
+- 核心：sing-box 官方最新版（自动获取，amd64 / arm64 / armv7）
+- 适用：root 权限的 VPS，内存建议 256MB 以上（内核二进制约 79MB，运行时几十 MB）
+- 功能：菜单式——安装 / 卸载 / 查看状态链接 / 重启；自定义端口用户密码（可随机）；systemd 托管；配置带 DNS 本地解析
+- 输出：`tg://socks?...` + `https://t.me/socks?...`，TG 一点连接
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/sb.sh)
 ```
 
 ## 4. hy2.sh — Hysteria2 安装/卸载
@@ -90,7 +90,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1
 
 ## 看门狗 watchdog.sh — 重启自启 + 掉线拉起
 
-通过工具箱菜单 7 安装（需 root）。自动检测服务器上装了哪些脚本的服务（microsocks / 3proxy / hysteria / xray），装了哪个守哪个：
+通过工具箱菜单 7 安装（需 root）。自动检测服务器上装了哪些脚本的服务（microsocks / 3proxy / sing-box / hysteria / xray），装了哪个守哪个：
 
 - 有 systemd：开机 30 秒后巡检，之后每 5 分钟一次（timer），并把已装服务设为开机自启
 - 无 systemd（LXC/NAT 机）：走 cron，`@reboot` + 每 5 分钟巡检，无 systemd 时按 unit 文件里的启动命令直接拉起

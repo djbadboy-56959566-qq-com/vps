@@ -31,8 +31,8 @@ detect_machine() {
         RECOMMEND=1
         RECOMMEND_TEXT="内存 ${MEM_MB}MB 偏小，推荐 1) s.sh（microsocks，占用最小，TG一点连接）"
     elif [[ "$MEM_MB" -lt 512 ]]; then
-        RECOMMEND=3
-        RECOMMEND_TEXT="内存 ${MEM_MB}MB，推荐 3) s5.sh（3proxy菜单管理）或 1) s.sh（最省）"
+        RECOMMEND=2
+        RECOMMEND_TEXT="内存 ${MEM_MB}MB，推荐 2) s5.sh（3proxy菜单管理）或 1) s.sh（最省）"
     else
         RECOMMEND=4
         RECOMMEND_TEXT="内存 ${MEM_MB}MB 充足，可选 4) hy2.sh / 5) xray（协议伪装），只挂TG仍推荐 1) s.sh"
@@ -48,7 +48,7 @@ show_header() {
     echo -e " 架构: ${ARCH}    虚拟化: ${VIRT}"
     echo -e " 内存: ${MEM_MB}MB    磁盘可用: ${DISK_GB}GB"
     if [[ $EUID -ne 0 ]]; then
-        echo -e " ${YELLOW}当前非root：s.sh/5.sh/s5.sh/hy2.sh 需要root，xray和监控可直接跑${PLAIN}"
+        echo -e " ${YELLOW}当前非root：s.sh/s5.sh/sb.sh/hy2.sh 需要root，xray和监控可直接跑${PLAIN}"
     fi
     echo -e "${BLUE}----------------------------------------${PLAIN}"
     echo -e " ${YELLOW}★ ${RECOMMEND_TEXT}${PLAIN}"
@@ -57,8 +57,8 @@ show_header() {
 
 show_menu() {
     echo -e " 1. s.sh    SOCKS5·microsocks   占用最小  TG一点连接"
-    echo -e " 2. 5.sh    SOCKS5·microsocks   LXC版+快捷命令s  TG一点连接"
-    echo -e " 3. s5.sh   SOCKS5·3proxy       菜单管理  TG一点连接"
+    echo -e " 2. s5.sh   SOCKS5·3proxy       菜单管理  TG一点连接"
+    echo -e " 3. sb.sh   SOCKS5·sing-box     内核强劲  TG一点连接"
     echo -e " 4. hy2.sh  Hysteria2           协议伪装  客户端导入"
     echo -e " 5. xray    VLESS/VMess+Argo/SS 功能最全  客户端导入"
     echo -e " 6. ha.sh   CPU线程监控          无安装"
@@ -99,7 +99,7 @@ install_watchdog() {
     chmod +x /usr/local/bin/djkyc-watchdog
     # 已装的服务顺手设为开机自启
     if [[ -d /run/systemd/system ]]; then
-        for svc in microsocks 3proxy hysteria-server xray; do
+        for svc in microsocks 3proxy sing-box hysteria-server xray; do
             [[ -f "/etc/systemd/system/${svc}.service" ]] && systemctl enable "$svc" >/dev/null 2>&1
         done
         cat > /etc/systemd/system/djkyc-watchdog.service <<'UNIT'
@@ -134,7 +134,7 @@ UNIT
           echo "*/5 * * * * /usr/local/bin/djkyc-watchdog" ) | crontab -
         echo -e "${GREEN}看门狗已安装（cron）：重启后30秒巡检，之后每5分钟一次${PLAIN}"
     fi
-    echo -e "守护对象（装了哪个守哪个）：microsocks / 3proxy / hysteria / xray"
+    echo -e "守护对象（装了哪个守哪个）：microsocks / 3proxy / sing-box / hysteria / xray"
     echo -e "日志: /var/log/djkyc-watchdog.log"
     /usr/local/bin/djkyc-watchdog
     echo -e "${GREEN}已立即巡检一次${PLAIN}"
@@ -163,8 +163,8 @@ main() {
         [[ -z "$choice" ]] && choice=$RECOMMEND
         case "$choice" in
             1) run_script "s.sh" "s.sh SOCKS5(microsocks)" ;;
-            2) run_script "5.sh" "5.sh SOCKS5(microsocks LXC版)" ;;
-            3) run_script "s5.sh" "s5.sh SOCKS5(3proxy)" ;;
+            2) run_script "s5.sh" "s5.sh SOCKS5(3proxy)" ;;
+            3) run_script "sb.sh" "sb.sh SOCKS5(sing-box)" ;;
             4) run_script "hy2.sh" "hy2.sh Hysteria2" ;;
             5) run_script "xray-argo-onekey.sh" "xray-argo-onekey.sh" ;;
             6) run_script "ha.sh" "ha.sh CPU线程监控" ;;

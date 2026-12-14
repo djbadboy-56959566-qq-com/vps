@@ -7,6 +7,10 @@ BLUE="\033[0;36m"
 RED="\033[0;31m"
 PLAIN="\033[0m"
 
+# 脚本自身路径（cd之前记下，快捷命令用）；合并自5.sh的快捷命令/可选优化
+SCRIPT_PATH="$(realpath "$0" 2>/dev/null || echo "$0")"
+SCRIPT_URL="https://raw.githubusercontent.com/djbadboy-56959566-qq-com/vps1/main/s.sh"
+
 # 检查是否为root用户
 if [[ $EUID -ne 0 ]]; then
     echo -e "${RED}错误: 请使用root用户运行此脚本${PLAIN}"
@@ -187,13 +191,74 @@ generate_tg_url() {
     echo -e "${GREEN}Telegram 网页链接格式 (点击可直接使用): ${TG_WEB_URL}${PLAIN}"
 }
 
+# 可选系统优化（合并自5.sh，温和版：只释放缓存/调swappiness，不停任何服务）
+optimize_system() {
+    echo -e "${BLUE}正在优化系统资源...${PLAIN}"
+    sync
+    echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true
+    echo 10 > /proc/sys/vm/swappiness 2>/dev/null || true
+    echo -e "${GREEN}系统资源优化完成${PLAIN}"
+}
+
+# 快捷命令 s：链接到脚本自身，进程替换运行时从仓库下载校验
+setup_shortcut() {
+    if [[ -f "$SCRIPT_PATH" ]] && grep -q 'microsocks' "$SCRIPT_PATH" 2>/dev/null; then
+        chmod +x "$SCRIPT_PATH" 2>/dev/null || true
+        ln -sf "$SCRIPT_PATH" /usr/local/bin/s
+    else
+        if curl -fsSL "$SCRIPT_URL" -o /usr/local/bin/s 2>/dev/null && head -n 1 /usr/local/bin/s | grep -q '^#!/bin/bash'; then
+            chmod +x /usr/local/bin/s
+        else
+            rm -f /usr/local/bin/s
+            return
+        fi
+    fi
+    echo -e "${GREEN}快捷命令已创建: 输入 s 查看配置${PLAIN}"
+}
+
+# 查看配置（快捷命令 s 走这里）
+show_info() {
+    local unit=/etc/systemd/system/microsocks.service
+    if [[ ! -f "$unit" ]]; then
+        echo -e "${YELLOW}未安装 microsocks SOCKS5${PLAIN}"; return
+    fi
+    local line port user pass
+    line=$(grep -m1 '^ExecStart=' "$unit")
+    port=$(echo "$line" | grep -oE -- '-p [0-9]+' | awk '{print $2}')
+    user=$(echo "$line" | grep -oE -- '-u [^ ]+' | awk '{print $2}')
+    pass=$(echo "$line" | grep -oE -- '-P [^ ]+' | awk '{print $2}')
+    get_ip
+    echo -e "${GREEN}========================================${PLAIN}"
+    echo -e "SOCKS5(microsocks) 配置"
+    echo -n "服务状态: "; systemctl is-active microsocks 2>/dev/null || true
+    echo -e "IP: ${IP}  端口: ${port}"
+    if [[ -n "$user" ]]; then
+        echo -e "用户名: ${user}  密码: ${pass}"
+        echo -e "${BLUE}TG一点连接: https://t.me/socks?server=${IP}&port=${port}&user=${user}&pass=${pass}${PLAIN}"
+    else
+        echo -e "认证: 无"
+        echo -e "${BLUE}TG一点连接: https://t.me/socks?server=${IP}&port=${port}${PLAIN}"
+    fi
+    echo -e "${GREEN}========================================${PLAIN}"
+}
+
 # 主函数
 main() {
+    if [[ "$1" == "info" || "$1" == "s" ]]; then
+        show_info
+        return
+    fi
     clear
     echo -e "${GREEN}========================================${PLAIN}"
     echo -e "${GREEN}      SOCKS5 一键安装脚本              ${PLAIN}"
     echo -e "${GREEN}========================================${PLAIN}"
     
+    # 可选优化，默认不做
+    read -p "是否做系统资源优化(释放缓存/调swappiness)? [y/N]: " DO_OPT
+    if [[ "$DO_OPT" == "y" || "$DO_OPT" == "Y" ]]; then
+        optimize_system
+    fi
+
     # 检测虚拟化环境
     check_virt
     
@@ -226,6 +291,9 @@ main() {
     # 配置systemd服务
     setup_service
     
+    # 快捷命令 s
+    setup_shortcut
+
     # 生成Telegram代理URL
     generate_tg_url
     
@@ -246,4 +314,4 @@ main() {
     echo -e "${GREEN}========================================${PLAIN}"
 }
 
-main
+main "$@"

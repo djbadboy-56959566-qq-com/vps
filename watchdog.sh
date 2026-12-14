@@ -1,7 +1,7 @@
 #!/bin/bash
 # Djkyc 看门狗：服务器重启后按已安装的脚本自动拉起服务，平时每5分钟巡检一次
 # 由 tool.sh 菜单 7 安装到 /usr/local/bin/djkyc-watchdog，systemd timer 或 cron 定时调用
-# 检测对象：microsocks(s.sh/5.sh) / 3proxy(s5.sh) / hysteria(hy2.sh) / xray(xray-argo)
+# 检测对象：microsocks(s.sh) / 3proxy(s5.sh) / sing-box(sb.sh) / hysteria(hy2.sh) / xray(xray-argo)
 # 说明：Argo临时隧道重启后域名会变、旧链接失效，不自动拉起，需重跑xray脚本选项2
 
 LOG="/var/log/djkyc-watchdog.log"
@@ -46,10 +46,13 @@ ensure() {
 
 # 只管服务器上实际装了的，没装的跳过
 [[ -x /usr/local/bin/microsocks ]] && \
-    ensure "microsocks(s.sh/5.sh)" microsocks microsocks /etc/systemd/system/microsocks.service ""
+    ensure "microsocks(s.sh)" microsocks microsocks /etc/systemd/system/microsocks.service ""
 [[ -x /usr/local/bin/3proxy ]] && \
     ensure "3proxy(s5.sh)" 3proxy 3proxy /etc/systemd/system/3proxy.service \
         "cd /usr/local/etc/3proxy && /usr/local/bin/3proxy 3proxy.cfg"
+[[ -x /usr/local/bin/sing-box ]] && \
+    ensure "sing-box(sb.sh)" sing-box sing-box /etc/systemd/system/sing-box.service \
+        "/usr/local/bin/sing-box run -c /etc/sing-box/config.json"
 [[ -x /usr/local/bin/hysteria ]] && \
     ensure "hysteria(hy2.sh)" hysteria hysteria-server /etc/systemd/system/hysteria-server.service \
         "/usr/local/bin/hysteria server -c /etc/hysteria/config.yaml"
