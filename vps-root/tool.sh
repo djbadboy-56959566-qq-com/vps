@@ -127,13 +127,13 @@ show_header() {
 }
 
 show_menu() {
-    echo -e " 1. s.sh    SOCKS5·microsocks   占用最小  TG一点连接  适合机型:内存≤128MB"
-    echo -e " 2. s5.sh   SOCKS5·3proxy       菜单管理  TG一点连接  适合机型:内存128-256MB"
-    echo -e " 3. sb.sh   SOCKS5·sing-box     内核强劲  TG一点连接  适合机型:内存256-512MB"
-    echo -e " 4. hy2.sh  Hysteria2           协议伪装  客户端导入  适合机型:内存256-512MB"
-    echo -e " 5. xray    VLESS/VMess+Argo/SS 功能最全  客户端导入  适合机型:内存≥512MB"
-    echo -e " 6. mt.sh   MTProto·mtg          TG专用    TG一点连接  适合机型:内存128-256MB"
-    echo -e " 7. ha.sh   CPU线程监控          无安装               适合机型:任意内存"
+    echo -e " 1. s.sh    SOCKS5·microsocks 快捷:s   占用最小  TG一点连接  适合机型:内存≤128MB"
+    echo -e " 2. s5.sh   SOCKS5·3proxy    快捷:s5       菜单管理  TG一点连接  适合机型:内存128-256MB"
+    echo -e " 3. sb.sh   SOCKS5·sing-box  快捷:sb     内核强劲  TG一点连接  适合机型:内存256-512MB"
+    echo -e " 4. hy2.sh  Hysteria2        快捷:hy2           协议伪装  客户端导入  适合机型:内存256-512MB"
+    echo -e " 5. xray    VLESS/VMess+Argo/SS 快捷:xargo 功能最全  客户端导入  适合机型:内存≥512MB"
+    echo -e " 6. mt.sh   MTProto·mtg      快捷:mt          TG专用    TG一点连接  适合机型:内存128-256MB"
+    echo -e " 7. ha.sh   CPU线程监控      快捷:ha          无安装               适合机型:任意内存"
     echo -e " 8. 看门狗  重启自启+掉线拉起    已装脚本自动守护    适合机型:任意内存"
     echo -e " 9. 卸载看门狗"
     echo -e "10. 系统更新  自适应当前系统  一键更新          适合机型:任意内存"

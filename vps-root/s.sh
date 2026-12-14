@@ -338,6 +338,17 @@ show_info() {
 
 # 主函数
 main() {
+    if [[ "$1" == "uninstall" ]]; then
+        systemctl stop microsocks >/dev/null 2>&1
+        systemctl disable microsocks >/dev/null 2>&1
+        rc-service microsocks stop >/dev/null 2>&1
+        rc-update del microsocks default >/dev/null 2>&1
+        pkill -x microsocks 2>/dev/null || true
+        rm -f /etc/systemd/system/microsocks.service /etc/init.d/microsocks /usr/local/bin/microsocks /usr/local/bin/s
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        echo -e "${GREEN}microsocks SOCKS5 已卸载（看门狗保留，工具箱菜单9可卸载）${PLAIN}"
+        return
+    fi
     if [[ "$1" == "info" || "$1" == "s" || "$(basename "$0")" == "s" ]]; then
         show_info
         return
@@ -347,7 +358,7 @@ main() {
     echo -e "${GREEN}      SOCKS5 一键安装脚本              ${PLAIN}"
     echo -e "${GREEN}========================================${PLAIN}"
     echo -e "${BLUE}当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}${PLAIN}"
-    echo -e "${GREEN}快捷命令: s（输入 s 查看配置/链接）  djkyc（工具箱）${PLAIN}"
+    echo -e "${GREEN}快捷命令: s（输入 s 查看配置/链接，s uninstall 卸载）  djkyc（工具箱）${PLAIN}"
     
     # 可选优化，默认不做
     read -p "是否做系统资源优化(释放缓存/调swappiness)? [y/N]: " DO_OPT
@@ -408,7 +419,7 @@ main() {
     UNINSTALL_CMD="systemctl stop microsocks && systemctl disable microsocks && rm -f /etc/systemd/system/microsocks.service /usr/local/bin/microsocks && systemctl daemon-reload"
     echo -e "${BLUE}${UNINSTALL_CMD}${PLAIN}"
     ensure_watchdog
-    echo -e "${GREEN}快捷命令: s（输入 s 查看配置/链接）  djkyc（工具箱）${PLAIN}"
+    echo -e "${GREEN}快捷命令: s（输入 s 查看配置/链接，s uninstall 卸载）  djkyc（工具箱）${PLAIN}"
     echo -e "${GREEN}========================================${PLAIN}"
 }
 
