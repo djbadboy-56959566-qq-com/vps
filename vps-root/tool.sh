@@ -162,7 +162,7 @@ show_menu() {
     printf " 7. %-8s %-12s 快捷:%-6s %b 适合:任意内存\n"      "ha.sh" "cpu-monitor" "ha" "○    "
     printf " 8. %-8s %-12s 快捷:%-6s %b 适合:任意内存\n"      "watchdog" "auto-restart" "-" "$m8"
     echo -e " 9. 卸载看门狗"
-    printf "10. %-8s %-12s 快捷:%-6s %b 适合:任意内存\n"      "update" "system-update" "-" "○    "
+    printf "10. %-8s %-12s 快捷:%-6s %b 适合:任意内存\n"      "update" "sys-update" "-" "○    "
     echo -e " 0. 退出"
     echo -e "${BLUE}----------------------------------------${PLAIN}"
 }
