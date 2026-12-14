@@ -78,6 +78,7 @@ while true; do
     clear
     echo "High CPU Threads Monitor (Threshold: $THRESHOLD%) - $(date)"
     echo "当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}"
+    echo "快捷命令: ha（输入 ha 打开监控）  djkyc（工具箱）"
     echo "PID     TID     CPU%    MEM%    COMMAND"
     echo "-----------------------------------------"
     ps -eLo pid,tid,%cpu,%mem,comm --sort=-%cpu | tail -n +2 | head -n 20 | \

@@ -112,6 +112,7 @@ banner() {
     echo -e "${GREEN}|_|  |_| |_| |_|   |_| \_\\___/ |_| \___/ ${PLAIN}"
     echo -e "${GREEN}mtg内核版 MTProto - By:Djkyc${PLAIN}"
     echo -e "${BLUE}当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}${PLAIN}"
+    echo -e "${GREEN}快捷命令: mt（输入 mt 打开菜单）  djkyc（工具箱）${PLAIN}"
     echo "=================================================="
 }
 

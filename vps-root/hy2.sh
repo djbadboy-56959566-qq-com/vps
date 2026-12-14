@@ -99,6 +99,7 @@ echo -e " |_____/   |_| |_|\_\  \__, |  \___|"
 echo -e "                        __/ |       "
 echo -e "                       |___/        "
 echo -e "当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}"
+echo "快捷命令: hy2（输入 hy2 打开菜单）  djkyc（工具箱）"
 
 # 定义亮色标注（使用高亮绿色）
 highlight='\e[1;92m'  # 粗体亮绿色

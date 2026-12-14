@@ -115,6 +115,7 @@ show_header() {
     echo -e "${GREEN}========================================${PLAIN}"
     echo -e " 系统: ${OS_NAME}"
     echo -e " 当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}"
+    echo -e " 快捷命令: djkyc（输入 djkyc 打开工具箱）"
     echo -e " 虚拟化: ${VIRT}"
     echo -e " 内存: ${MEM_MB}MB    磁盘可用: ${DISK_GB}GB"
     if [[ $EUID -ne 0 ]]; then

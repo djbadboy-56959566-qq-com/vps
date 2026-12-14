@@ -347,6 +347,7 @@ main() {
     echo -e "${GREEN}      SOCKS5 一键安装脚本              ${PLAIN}"
     echo -e "${GREEN}========================================${PLAIN}"
     echo -e "${BLUE}当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}${PLAIN}"
+    echo -e "${GREEN}快捷命令: s（输入 s 查看配置/链接）  djkyc（工具箱）${PLAIN}"
     
     # 可选优化，默认不做
     read -p "是否做系统资源优化(释放缓存/调swappiness)? [y/N]: " DO_OPT

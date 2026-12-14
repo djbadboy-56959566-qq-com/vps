@@ -98,6 +98,7 @@ ensure_warp_if_ipv6_only
 echo -e "${GREEN}欢迎使用Xray+Argo一键安装脚本${PLAIN}"
 echo -e "${GREEN}By: djkyc    $(date +%Y-%m-%d)${PLAIN}"
 echo -e "${BLUE}当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}${PLAIN}"
+echo -e "${GREEN}快捷命令: xargo（输入 xargo 打开菜单）  djkyc（工具箱）${PLAIN}"
 echo -e "————————————————————————————————————"
 
 # 检查是否为root用户

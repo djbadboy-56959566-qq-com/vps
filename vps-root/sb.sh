@@ -111,6 +111,7 @@ banner() {
     echo -e "${GREEN}|____/|___|_| \\_|\\____|    |____/ \\___/_/\\_\\ ${PLAIN}"
     echo -e "${GREEN}sing-box内核版 SOCKS5 - By:Djkyc${PLAIN}"
     echo -e "${BLUE}当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}${PLAIN}"
+    echo -e "${GREEN}快捷命令: sb（输入 sb 打开菜单）  djkyc（工具箱）${PLAIN}"
     echo "=================================================="
 }
 

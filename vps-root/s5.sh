@@ -105,6 +105,7 @@ show_banner() {
     echo -e "${NC}"
     echo -e "${GREEN}3proxy内核版 - ${GREEN}By:Djkyc${NC}"
     echo -e "${CYAN}当前架构: ${CUR_ARCH}  IPv4: ${PUB_IPV4:-无}  IPv6: ${PUB_IPV6:-无}${NC}"
+    echo -e "${GREEN}快捷命令: s5（输入 s5 打开菜单）  djkyc（工具箱）${NC}"
     echo "=================================================="
 }
 
@@ -304,7 +305,7 @@ RC_EOF
     echo
     ensure_watchdog
     echo -e "${GREEN}安装完成!${NC}"
-    echo -e "${GREEN}快捷命令: s5（输入 s5 打开菜单）  djkyc（工具箱）${PLAIN}"
+    echo -e "${GREEN}快捷命令: s5（输入 s5 打开菜单）  djkyc（工具箱）${NC}"
     echo
     echo -e "${CYAN}=== 连接信息 ===${NC}"
     echo -e "${WHITE}服务器IP:${NC} ${GREEN}$ip${NC}"
